@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { isMusicEnabled } from '@/utils/musicFeature'
+import { pluginDisplayDesc, pluginDisplayName, pluginMatchesKeyword } from '@/utils/pluginDisplay'
 const musicEnabled = computed(isMusicEnabled)
 
 import api from '@/api'
@@ -370,10 +371,7 @@ const matchedPluginItems = computed(() => {
   if (!searchWord.value) return []
   if (!hasAdminPermission.value) return []
   const lowerWord = (searchWord.value as string).toLowerCase()
-  return pluginItems.value.filter((item: Plugin) => {
-    if (!item.plugin_name && !item.plugin_desc) return false
-    return item.plugin_name?.toLowerCase().includes(lowerWord) || item.plugin_desc?.toLowerCase().includes(lowerWord)
-  })
+  return pluginItems.value.filter((item: Plugin) => pluginMatchesKeyword(item, lowerWord))
 })
 
 /** 加载订阅列表，供搜索结果匹配。 */
@@ -789,8 +787,8 @@ function nativePanel(): NativePanelSource {
         title: t('dialog.searchBar.plugins'),
         items: matchedPluginItems.value.slice(0, 10).map(item => ({
           id: nativePanelId('plugin', item.id),
-          title: item.plugin_name || item.id || '',
-          subtitle: item.plugin_desc,
+          title: pluginDisplayName(item) || item.id || '',
+          subtitle: pluginDisplayDesc(item),
           icon: 'mdi-puzzle-outline',
           invoke: () => showPlugin(item.id),
         })),
@@ -1236,10 +1234,10 @@ onMounted(() => {
                 </div>
               </template>
               <VListItemTitle class="font-weight-medium text-body-2">
-                {{ plugin.plugin_name }}
+                {{ pluginDisplayName(plugin) }}
               </VListItemTitle>
               <VListItemSubtitle class="text-caption text-medium-emphasis">
-                {{ plugin.plugin_desc }}
+                {{ pluginDisplayDesc(plugin) }}
               </VListItemSubtitle>
             </VListItem>
           </template>

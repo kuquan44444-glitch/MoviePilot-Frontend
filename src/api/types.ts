@@ -1310,14 +1310,20 @@ export interface NotExistMediaInfo {
 // 插件
 export interface Plugin {
   id: string
-  // 插件名称
+  // 插件名称（原文，检索与合并以此为准）
   plugin_name: string
-  // 插件描述
+  // 当前语言的插件名称，展示优先使用，缺失时回退原文
+  plugin_name_i18n?: string
+  // 插件描述（原文）
   plugin_desc?: string
+  // 当前语言的插件描述，展示优先使用，缺失时回退原文
+  plugin_desc_i18n?: string
   // 插件图标
   plugin_icon?: string
-  // 插件标签，多个以,分隔
+  // 插件标签，多个以,分隔（原文）
   plugin_label?: string
+  // 当前语言的插件标签，展示优先使用，缺失时回退原文
+  plugin_label_i18n?: string
   // 插件版本
   plugin_version?: string
   // 插件作者
@@ -1370,8 +1376,10 @@ export interface Plugin {
   is_local?: boolean
   // 插件仓库地址
   repo_url?: string
-  // 变更历史
+  // 变更历史（原文）
   history?: { [key: string]: string }
+  // 当前语言的变更历史，展示优先使用，缺失时回退原文
+  history_i18n?: { [key: string]: string }
   // 添加时间
   add_time?: number
   // 页面打开状态
@@ -1650,7 +1658,18 @@ export interface PluginRestorableInstance {
 export interface PluginSidebarNavItem {
   plugin_id: string
   nav_key: string
+  // 侧栏标题（原文）
   title: string
+  // 当前语言的侧栏标题，展示优先使用，缺失时回退原文
+  title_i18n?: string
+  // 侧栏入口说明（原文）
+  description?: string
+  // 当前语言的侧栏入口说明，展示优先使用，缺失时回退原文
+  description_i18n?: string
+  // 侧栏入口副标题（原文）
+  subtitle?: string
+  // 当前语言的侧栏入口副标题，展示优先使用，缺失时回退原文
+  subtitle_i18n?: string
   icon: string
   section: 'start' | 'discovery' | 'subscribe' | 'organize' | 'system'
   permission?: 'subscribe' | 'discovery' | 'search' | 'manage' | 'admin' | null
@@ -1672,8 +1691,10 @@ export interface RenderProps {
 export interface DashboardItem {
   // ID
   id: string
-  // 名称
+  // 名称（原文）
   name: string
+  // 当前语言的名称，展示优先使用，缺失时回退原文
+  name_i18n?: string
   // 插件的仪表板key
   key: string
   // 全局配置

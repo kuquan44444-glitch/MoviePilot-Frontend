@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ace, { type Ace } from 'ace-builds'
+import { pluginDisplayName } from '@/utils/pluginDisplay'
 import type {
   NotificationTemplate,
   NotificationTemplateFormat,
@@ -148,7 +149,9 @@ const filteredPluginTypeGroups = computed(() => {
   return props.pluginTypes
     .map(group => {
       const pluginMatched =
-        group.plugin_name.toLowerCase().includes(keyword) || group.plugin_id.toLowerCase().includes(keyword)
+        (pluginDisplayName(group) ?? '').toLowerCase().includes(keyword) ||
+        group.plugin_name.toLowerCase().includes(keyword) ||
+        group.plugin_id.toLowerCase().includes(keyword)
       if (pluginMatched) return group
       const types = group.types.filter(
         item =>
@@ -929,7 +932,7 @@ async function submitTemplate(action: 'save' | 'test') {
                     </div>
                     <div v-for="group in filteredPluginTypeGroups" :key="group.plugin_id" class="plugin-type-group">
                       <div class="plugin-type-group-header">
-                        <span class="plugin-type-group-name">{{ group.plugin_name }}</span>
+                        <span class="plugin-type-group-name">{{ pluginDisplayName(group) }}</span>
                         <code class="plugin-type-group-id">{{ group.plugin_id }}</code>
                       </div>
                       <ul class="plugin-types-list plugin-types-list--menu">

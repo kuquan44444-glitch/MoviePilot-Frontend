@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { providePluginHostSDK } from '@/composables/usePluginHostSDK'
+import { pluginDisplayName } from '@/utils/pluginDisplay'
 import { useDisplay } from 'vuetify'
 import type { Plugin, RenderProps } from '@/api/types'
 import PageRender from '@/components/render/PageRender.vue'
@@ -118,7 +119,7 @@ async function loadPluginUIData() {
       render_mode?: string
     }
     if (!result || !isPluginRenderMode(result.render_mode)) {
-      console.error(`插件 ${props.plugin?.plugin_name} UI数据加载失败：无效的响应`)
+      console.error(`插件 ${pluginDisplayName(props.plugin)} UI数据加载失败：无效的响应`)
       loadError.value = true
       return
     }
@@ -152,12 +153,12 @@ onMounted(() => {
 <template>
   <VDialog
     scrollable
-    :aria-label="props.plugin?.plugin_name"
+    :aria-label="pluginDisplayName(props.plugin)"
     :max-width="dialogMaxWidth"
     :fullscreen="!display.mdAndUp.value"
   >
     <!-- Vuetify 渲染模式 -->
-    <VCard v-if="renderMode === 'vuetify'" :title="`${props.plugin?.plugin_name}`">
+    <VCard v-if="renderMode === 'vuetify'" :title="`${pluginDisplayName(props.plugin)}`">
       <VDialogCloseBtn @click="emit('close')" />
       <LoadingBanner v-if="!isRefreshed" class="mt-5" />
       <VCardText v-else-if="loadError" class="min-h-40">

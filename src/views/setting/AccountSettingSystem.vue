@@ -1,6 +1,7 @@
 <!-- eslint-disable sonarjs/no-duplicate-string -->
 <script lang="ts" setup>
 import { isMusicEnabled } from '@/utils/musicFeature'
+import { pluginDisplayName } from '@/utils/pluginDisplay'
 import { getSharedConfiguration } from '@/api/configuration'
 import type { NativeStandaloneMenuBinding } from '@/native/standalone'
 import { useToast } from 'vue-toastification'
@@ -53,6 +54,7 @@ const systemSettingsDefaults = {
     DB_TYPE: 'sqlite',
     APP_DOMAIN: null,
     API_TOKEN: null,
+    SYSTEM_LOCALE: 'zh-CN',
     WALLPAPER: 'tmdb',
     WALLPAPER_ROTATION_INTERVAL: 60,
     WALLPAPER_IMAGE_URL: null,
@@ -722,6 +724,14 @@ const agentOutputLanguageItems = computed(() => [
   { title: t('setting.system.aiAgentLanguageEn'), value: 'en-US' },
   { title: t('setting.system.aiAgentLanguageJa'), value: 'ja-JP' },
   { title: t('setting.system.aiAgentLanguageKo'), value: 'ko-KR' },
+])
+
+// 系统语言只含界面已支持的四种，后台通知与系统文案按此发送
+const systemLocaleItems = computed(() => [
+  { title: t('setting.system.aiAgentLanguageZhCN'), value: 'zh-CN' },
+  { title: t('setting.system.aiAgentLanguageZhTW'), value: 'zh-TW' },
+  { title: t('setting.system.aiAgentLanguageEn'), value: 'en-US' },
+  { title: t('setting.system.systemLocaleVi'), value: 'vi-VN' },
 ])
 
 const activeTab = ref('system')
@@ -1502,9 +1512,9 @@ const agentPetItems = computed(() => {
   }> = [{ title: t('agentAssistant.pet.builtin'), value: '', prependIcon: 'mdi-robot-happy-outline' }]
   agentPetDeclarations.value.forEach(pet => {
     items.push({
-      title: pet.name,
+      title: pet.name_i18n || pet.name,
       value: getAgentPetId(pet),
-      subtitle: `${pet.plugin_name} · ${t(pet.mode === 'stage' ? 'agentAssistant.pet.modeStage' : 'agentAssistant.pet.modeRenderer')}`,
+      subtitle: `${pluginDisplayName(pet)} · ${t(pet.mode === 'stage' ? 'agentAssistant.pet.modeStage' : 'agentAssistant.pet.modeRenderer')}`,
       prependAvatar: pet.preview_url || undefined,
       prependIcon: pet.preview_url ? undefined : 'mdi-puzzle-outline',
     })
@@ -1625,6 +1635,17 @@ const nativeAddMediaServerMenu = computed<NativeStandaloneMenuBinding>(() => ({
                   placeholder="http://localhost:3000"
                   persistent-hint
                   prepend-inner-icon="mdi-web"
+                />
+              </VCol>
+
+              <VCol cols="12" md="6">
+                <VSelect
+                  v-model="SystemSettings.Basic.SYSTEM_LOCALE"
+                  :label="t('setting.system.systemLocale')"
+                  :hint="t('setting.system.systemLocaleHint')"
+                  :items="systemLocaleItems"
+                  persistent-hint
+                  prepend-inner-icon="mdi-translate"
                 />
               </VCol>
 

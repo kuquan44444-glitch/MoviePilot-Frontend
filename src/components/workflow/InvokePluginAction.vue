@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import api from '@/api'
+import { pluginDisplayName } from '@/utils/pluginDisplay'
 import { Handle, Position } from '@vue-flow/core'
 import { useI18n } from 'vue-i18n'
 
@@ -19,11 +20,15 @@ const props = defineProps({
 interface ActionItem {
   id: string
   name: string
+  // 当前语言的动作名称，展示优先使用，缺失时回退原文
+  name_i18n?: string
 }
 
 interface PluginAction {
   plugin_id: string
   plugin_name: string
+  // 当前语言的插件名称，展示优先使用，缺失时回退原文
+  plugin_name_i18n?: string
   actions: ActionItem[]
 }
 
@@ -33,7 +38,7 @@ const pluginActions = ref<PluginAction[]>([])
 // 插件选项
 const pluginOptions = computed(() => {
   return pluginActions.value.map((item: PluginAction) => ({
-    title: item.plugin_name,
+    title: pluginDisplayName(item),
     value: item.plugin_id,
   }))
 })
@@ -43,7 +48,7 @@ const actionOptions = computed(() => {
   return pluginActions.value
     .find((item: PluginAction) => item.plugin_id === props.data.plugin_id)
     ?.actions.map((item: ActionItem) => ({
-      title: item.name,
+      title: item.name_i18n || item.name,
       value: item.id,
     }))
 })

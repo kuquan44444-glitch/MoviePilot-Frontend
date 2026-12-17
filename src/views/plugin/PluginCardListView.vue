@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { useToast } from 'vue-toastification'
+import { pluginDisplayLabel, pluginDisplayName, pluginMatchesKeyword } from '@/utils/pluginDisplay'
 import api from '@/api'
 import { getApiBusinessErrorMessage } from '@/api/client'
 import { getPluginRatings } from '@/api/pluginRating'
@@ -226,7 +227,7 @@ const dataList = ref<Plugin[]>([])
 
 // 计算已安装插件的名称列表
 const installedPluginNames = computed(() => {
-  return dataList.value.map(item => item.plugin_name)
+  return dataList.value.map(item => pluginDisplayName(item) || item.plugin_name)
 })
 
 // 过滤后的已安装插件列表
@@ -549,13 +550,13 @@ const getFilteredFolderPlugins = (folderName: string) => {
     if (hasUpdateFilter.value) return plugin.has_update
     if (enabledFilter.value) return plugin.state
     if (installedFilter.value) {
-      return plugin.plugin_name?.toLowerCase().includes((installedFilter.value as string).toLowerCase())
+      return pluginMatchesKeyword(plugin, installedFilter.value as string)
     }
     if (installedFilter.value) {
-      return plugin.plugin_name?.toLowerCase().includes((installedFilter.value as string).toLowerCase())
+      return pluginMatchesKeyword(plugin, installedFilter.value as string)
     }
     if (installedFilter.value) {
-      return plugin.plugin_name?.toLowerCase().includes((installedFilter.value as string).toLowerCase())
+      return pluginMatchesKeyword(plugin, installedFilter.value as string)
     }
     return true
   })
@@ -985,7 +986,7 @@ function initOptions(item: Plugin) {
     splitMarketValues(value).forEach(v => !options.includes(v) && options.push(v))
   }
   optionValue(authorFilterOptions.value, item.plugin_author)
-  optionMutipleValue(labelFilterOptions.value, item.plugin_label)
+  optionMutipleValue(labelFilterOptions.value, pluginDisplayLabel(item))
   optionValue(repoFilterOptions.value, handleRepoUrl(item), isLocalRepoSource(item))
 }
 
@@ -1139,7 +1140,7 @@ async function installPlugin(
     }
     const toastKey = isUpdate ? 'plugin.updateSuccess' : 'plugin.installSuccess'
     const restartToastKey = isUpdate ? 'plugin.updateRestartRequired' : 'plugin.installRestartRequired'
-    const toast = t(outcome?.restart_required ? restartToastKey : toastKey, { name: item?.plugin_name })
+    const toast = t(outcome?.restart_required ? restartToastKey : toastKey, { name: pluginDisplayName(item) })
     if (outcome?.restart_required) $toast.warning(toast)
     else $toast.success(toast)
     if (userStore.superUser) void pluginRuntimeStore.refreshNow()
@@ -1167,7 +1168,7 @@ async function installPlugin(
     console.error(error)
     $toast.error(
       t(isUpdate ? 'plugin.updateFailed' : 'plugin.installFailed', {
-        name: item?.plugin_name,
+        name: pluginDisplayName(item),
         message: getApiBusinessErrorMessage(error) || (error instanceof Error ? error.message : ''),
       }),
     )
@@ -1201,7 +1202,7 @@ async function transitionPluginSource(item: Plugin, transition: PluginSourceTran
     const toastKey = transition.action === 'bind' ? 'plugin.sourceBindSuccess' : 'plugin.sourceChangeSuccess'
     const restartToastKey =
       transition.action === 'bind' ? 'plugin.installRestartRequired' : 'plugin.sourceChangeRestartRequired'
-    const toast = t(outcome?.restart_required ? restartToastKey : toastKey, { name: item.plugin_name })
+    const toast = t(outcome?.restart_required ? restartToastKey : toastKey, { name: pluginDisplayName(item) })
     if (outcome?.restart_required) $toast.warning(toast)
     else $toast.success(toast)
     if (userStore.superUser) void pluginRuntimeStore.refreshNow()
@@ -1211,7 +1212,7 @@ async function transitionPluginSource(item: Plugin, transition: PluginSourceTran
     console.error(error)
     $toast.error(
       t(transition.action === 'bind' ? 'plugin.sourceBindFailed' : 'plugin.sourceChangeFailed', {
-        name: item.plugin_name,
+        name: pluginDisplayName(item),
         message: getApiBusinessErrorMessage(error) || t('common.serverConnectionFailed'),
       }),
     )
@@ -1266,11 +1267,7 @@ const filterPlugins = computed(() => {
   const normalizedKeyword = normalizeMarketText(keyword.value).toLowerCase()
   return all_list.filter((item: Plugin) => {
     // 需要忽略大小写
-    return (
-      !normalizedKeyword ||
-      normalizeMarketText(item.plugin_name).toLowerCase().includes(normalizedKeyword) ||
-      normalizeMarketText(item.plugin_desc).toLowerCase().includes(normalizedKeyword)
-    )
+    return !normalizedKeyword || pluginMatchesKeyword(item, normalizedKeyword)
   })
 })
 
@@ -1299,7 +1296,11 @@ async function fetchInstalledPlugins(context: KeepAliveRefreshContext = {}): Pro
         ...(isRuntimePlaceholder && previous
           ? {
               plugin_name: previous.plugin_name,
+              plugin_name_i18n: previous.plugin_name_i18n,
               plugin_desc: previous.plugin_desc,
+              plugin_desc_i18n: previous.plugin_desc_i18n,
+              plugin_label: previous.plugin_label,
+              plugin_label_i18n: previous.plugin_label_i18n,
               plugin_icon: previous.plugin_icon,
               plugin_version: previous.plugin_version,
               plugin_author: previous.plugin_author,
@@ -1378,6 +1379,7 @@ function mergeMarketMetadataIntoInstalled() {
 
     plugin.repo_url = marketPlugin.repo_url
     plugin.history = marketPlugin.history
+    plugin.history_i18n = marketPlugin.history_i18n
     plugin.system_version = marketPlugin.system_version
     plugin.system_version_compatible = marketPlugin.system_version_compatible
     plugin.system_version_message = marketPlugin.system_version_message
@@ -1658,10 +1660,10 @@ watch([marketList, filterForm, activeSort, PluginStatistics, PluginRatings], () 
       if (
         filterText(
           filterForm.name,
-          `${normalizeMarketText(value.plugin_name)} ${normalizeMarketText(value.plugin_desc)}`,
+          `${normalizeMarketText(value.plugin_name)} ${normalizeMarketText(value.plugin_name_i18n)} ${normalizeMarketText(value.plugin_desc)} ${normalizeMarketText(value.plugin_desc_i18n)}`,
         ) &&
         match(filterForm.author, value.plugin_author) &&
-        matchMultiple(filterForm.label, value.plugin_label) &&
+        matchMultiple(filterForm.label, `${value.plugin_label || ''},${pluginDisplayLabel(value) || ''}`) &&
         match(filterForm.repo, handleRepoUrl(value))
       ) {
         sortedUninstalledList.value.push(value)
@@ -1691,8 +1693,8 @@ watch([marketList, filterForm, activeSort, PluginStatistics, PluginRatings], () 
         return a.add_time !== undefined && b.add_time !== undefined && a.add_time > b.add_time ? 1 : -1
       }
 
-      const aValue = a[sortKey]
-      const bValue = b[sortKey]
+      const aValue = sortKey === 'plugin_name' ? pluginDisplayName(a) : a[sortKey]
+      const bValue = sortKey === 'plugin_name' ? pluginDisplayName(b) : b[sortKey]
       return aValue !== undefined && bValue !== undefined && aValue > bValue ? 1 : -1
     })
   }
@@ -1778,7 +1780,7 @@ watch([dataList, installedFilter, hasUpdateFilter, enabledFilter], () => {
     if (hasUpdateFilter.value) return item.has_update
     if (enabledFilter.value) return item.state
     if (installedFilter.value) {
-      return item.plugin_name?.toLowerCase().includes((installedFilter.value as string).toLowerCase())
+      return pluginMatchesKeyword(item, installedFilter.value as string)
     }
     return true
   })

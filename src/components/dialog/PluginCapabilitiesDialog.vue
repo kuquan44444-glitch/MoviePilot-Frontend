@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Plugin } from '@/api/types'
+import { pluginDisplayName } from '@/utils/pluginDisplay'
 import {
   getPluginRuntimeCapabilities,
   type PluginRuntimeActionCapability,
@@ -37,7 +38,7 @@ const actionItems = computed(() =>
   capabilities.value.actions.flatMap(group =>
     group.actions.map(action => ({
       ...action,
-      pluginName: group.plugin_name || group.plugin_id,
+      pluginName: pluginDisplayName(group) || group.plugin_id,
     })),
   ),
 )
@@ -64,7 +65,7 @@ async function loadCapabilities() {
 
 /** 返回动作的优先展示名称。 */
 function actionTitle(action: PluginRuntimeActionCapability) {
-  return action.name || action.id
+  return action.name_i18n || action.name || action.id
 }
 
 watch(() => props.plugin.id, loadCapabilities, { immediate: true })
@@ -78,7 +79,7 @@ watch(() => props.plugin.id, loadCapabilities, { immediate: true })
         <VCardTitle class="d-flex align-center ga-2 pe-8">
           <VIcon icon="mdi-puzzle-check-outline" />
           <span class="plugin-capabilities-dialog__title">
-            {{ t('plugin.runtimeCapabilitiesTitle', { name: props.plugin.plugin_name }) }}
+            {{ t('plugin.runtimeCapabilitiesTitle', { name: pluginDisplayName(props.plugin) }) }}
           </span>
         </VCardTitle>
       </VCardItem>
@@ -106,8 +107,11 @@ watch(() => props.plugin.id, loadCapabilities, { immediate: true })
             <VList bg-color="transparent" lines="two">
               <VListItem v-for="command in capabilities.commands" :key="command.cmd">
                 <VListItemTitle class="plugin-capability-section__primary">{{ command.cmd }}</VListItemTitle>
-                <VListItemSubtitle v-if="command.desc" class="plugin-capability-section__secondary">
-                  {{ command.desc }}
+                <VListItemSubtitle
+                  v-if="command.desc_i18n || command.desc"
+                  class="plugin-capability-section__secondary"
+                >
+                  {{ command.desc_i18n || command.desc }}
                 </VListItemSubtitle>
               </VListItem>
             </VList>
@@ -138,7 +142,7 @@ watch(() => props.plugin.id, loadCapabilities, { immediate: true })
             <VList bg-color="transparent" lines="two">
               <VListItem v-for="service in capabilities.services" :key="service.id">
                 <VListItemTitle class="plugin-capability-section__primary">
-                  {{ service.name || service.id }}
+                  {{ service.name_i18n || service.name || service.id }}
                 </VListItemTitle>
                 <VListItemSubtitle class="plugin-capability-section__secondary">
                   {{ service.id }}<span v-if="service.trigger"> · {{ service.trigger }}</span>

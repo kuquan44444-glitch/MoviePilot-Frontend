@@ -14,6 +14,8 @@ export interface PluginDataKeySummary {
 export interface PluginDataSummary {
   plugin_id: string
   plugin_name?: string
+  // 当前语言的插件名称，展示优先使用，缺失时回退原文
+  plugin_name_i18n?: string
   plugin_version?: string
   state?: boolean
   count: number
@@ -63,6 +65,7 @@ function normalizePluginDataSummary(value: unknown, fallbackPluginId: string): P
   return {
     plugin_id: readText(source, 'plugin_id') || fallbackPluginId,
     ...(readText(source, 'plugin_name') ? { plugin_name: readText(source, 'plugin_name') } : {}),
+    ...(readText(source, 'plugin_name_i18n') ? { plugin_name_i18n: readText(source, 'plugin_name_i18n') } : {}),
     ...(readText(source, 'plugin_version') ? { plugin_version: readText(source, 'plugin_version') } : {}),
     ...(typeof source.state === 'boolean' ? { state: source.state } : {}),
     count: readCount(source, 'count', keys.length),

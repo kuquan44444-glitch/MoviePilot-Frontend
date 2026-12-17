@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { vNativeCardMenu, nativeCardAction, type NativeCardMenuBinding } from '@/native/card'
+import { pluginDisplayDesc, pluginDisplayHistory, pluginDisplayLabel, pluginDisplayName } from '@/utils/pluginDisplay'
 import api from '@/api'
 import { getApiBusinessErrorMessage } from '@/api/client'
 import type { Plugin, PluginInstallOutcome, PluginSourceOptions } from '@/api/types'
@@ -94,9 +95,10 @@ const authorFullTitle = computed(() => parseAuthorParts(props.plugin?.plugin_aut
 
 // 获取当前插件的标签
 const pluginLabels = computed(() => {
-  if (!props.plugin?.plugin_label) return []
+  const label = pluginDisplayLabel(props.plugin)
+  if (!label) return []
 
-  return props.plugin.plugin_label
+  return label
     .split(',')
     .map(tag => tag.trim())
     .filter(tag => tag.length > 0)
@@ -222,7 +224,7 @@ async function installPlugin(releaseVersion?: string, repoUrl?: string) {
     const isConfirmed = await createConfirm({
       title: t('common.confirm'),
       content: t('plugin.confirmInstallOldRelease', {
-        name: props.plugin?.plugin_name,
+        name: pluginDisplayName(props.plugin),
         version: releaseVersion,
       }),
       confirmText: t('common.confirm'),
@@ -241,7 +243,7 @@ async function installPlugin(releaseVersion?: string, repoUrl?: string) {
   try {
     showInstallProgress(
       t('plugin.installing', {
-        name: props.plugin?.plugin_name,
+        name: pluginDisplayName(props.plugin),
         version: releaseVersion || props.plugin?.plugin_version,
       }),
     )
@@ -257,9 +259,9 @@ async function installPlugin(releaseVersion?: string, repoUrl?: string) {
     })
 
     if (outcome?.restart_required) {
-      $toast.warning(t('plugin.installRestartRequired', { name: props.plugin?.plugin_name }))
+      $toast.warning(t('plugin.installRestartRequired', { name: pluginDisplayName(props.plugin) }))
     } else {
-      $toast.success(t('plugin.installSuccess', { name: props.plugin?.plugin_name }))
+      $toast.success(t('plugin.installSuccess', { name: pluginDisplayName(props.plugin) }))
     }
     void pluginRuntimeStore.refreshNow()
     versionHistoryDialogController?.close()
@@ -268,7 +270,7 @@ async function installPlugin(releaseVersion?: string, repoUrl?: string) {
   } catch (error) {
     $toast.error(
       t('plugin.installFailed', {
-        name: props.plugin?.plugin_name,
+        name: pluginDisplayName(props.plugin),
         message: getApiBusinessErrorMessage(error) || t('common.serverConnectionFailed'),
       }),
     )
@@ -299,7 +301,7 @@ const dropdownItems = ref([
   {
     title: t('plugin.versionHistory'),
     value: 2,
-    show: !isNullOrEmptyObject(props.plugin?.history || {}),
+    show: !isNullOrEmptyObject(pluginDisplayHistory(props.plugin) || {}),
     props: {
       prependIcon: 'mdi-update',
       click: showUpdateHistory,
@@ -319,7 +321,7 @@ const dropdownItems = ref([
 /** 市场卡片沿用原版本历史与项目入口，不在登记时加载详情或执行安装。 */
 const nativeCardMenu = computed<NativeCardMenuBinding>(() => ({
   key: props.plugin?.id && JSON.stringify([props.plugin.id, props.plugin.repo_url]),
-  title: props.plugin?.plugin_name,
+  title: pluginDisplayName(props.plugin),
   items: () =>
     dropdownItems.value.map(item =>
       nativeCardAction(item.value, {
@@ -357,8 +359,8 @@ onUnmounted(() => {
             <div class="plugin-card__banner flex-grow">
               <div class="plugin-card__header">
                 <VCardTitle class="plugin-card__title plugin-app-card__title">
-                  <span class="plugin-card__title-text plugin-card__name" :title="props.plugin?.plugin_name">
-                    {{ props.plugin?.plugin_name }}
+                  <span class="plugin-card__title-text plugin-card__name" :title="pluginDisplayName(props.plugin)">
+                    {{ pluginDisplayName(props.plugin) }}
                   </span>
                 </VCardTitle>
                 <span v-if="pluginVersion" class="plugin-card__version-pill num"> v{{ pluginVersion }} </span>
@@ -377,7 +379,7 @@ onUnmounted(() => {
                     </div>
                   </div>
                   <div class="plugin-card__desc line-clamp-2">
-                    {{ props.plugin?.plugin_desc }}
+                    {{ pluginDisplayDesc(props.plugin) }}
                   </div>
                 </div>
                 <div class="plugin-card__icon-slot">

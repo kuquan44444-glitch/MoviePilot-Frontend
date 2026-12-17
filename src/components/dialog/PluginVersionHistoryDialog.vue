@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import api from '@/api'
+import { pluginDisplayHistory, pluginDisplayName } from '@/utils/pluginDisplay'
 import { fetchPluginReleaseVersions, isOnlinePluginRepoUrl, resolveTrustedReleaseRepoUrl } from '@/api/pluginRelease'
 import type { Plugin, PluginReleaseVersion, PluginReleaseVersionsResponse, PluginSourceOptions } from '@/api/types'
 import VersionHistory from '@/components/misc/VersionHistory.vue'
@@ -67,7 +68,7 @@ const installBlockMessage = computed(() =>
 
 const resolvedHistory = computed(() => {
   const declaredHistory = Object.fromEntries(
-    Object.entries(resolvedPlugin.value?.history || {}).map(([version, body]) => [
+    Object.entries(pluginDisplayHistory(resolvedPlugin.value) || {}).map(([version, body]) => [
       normalizeHistoryVersion(version),
       body,
     ]),
@@ -417,7 +418,7 @@ watch(
   <VDialog v-if="visible" v-model="visible" width="680" max-height="85vh" scrollable>
     <VCard
       class="plugin-version-history-dialog"
-      :title="t('plugin.updateHistoryTitle', { name: resolvedPlugin?.plugin_name })"
+      :title="t('plugin.updateHistoryTitle', { name: pluginDisplayName(resolvedPlugin) })"
     >
       <VDialogCloseBtn v-model="visible" />
       <VDivider />

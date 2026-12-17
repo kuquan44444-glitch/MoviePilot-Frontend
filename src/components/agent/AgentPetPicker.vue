@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useToast } from 'vue-toastification'
+import { pluginDisplayName } from '@/utils/pluginDisplay'
 import { useI18n } from 'vue-i18n'
 import api, { getApiErrorMessage } from '@/api'
 import { useGlobalSettingsStore } from '@/stores'
@@ -96,9 +97,9 @@ const options = computed<AgentPetOption[]>(() => {
   declarations.value.forEach(pet => {
     items.push({
       id: getAgentPetId(pet),
-      title: pet.name,
+      title: pet.name_i18n || pet.name,
       // 副标题优先用形象自己的一句话说明，没有时再显示提供它的插件名。
-      description: pet.description || pet.plugin_name,
+      description: pet.description_i18n || pet.description || pluginDisplayName(pet) || pet.plugin_id,
       selection: { plugin_id: pet.plugin_id, key: pet.key },
       previewUrl: getPetPreviewUrl(pet),
       icon: 'mdi-puzzle-outline',

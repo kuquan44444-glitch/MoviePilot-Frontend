@@ -1,4 +1,5 @@
 import { ref, watch, type Ref } from 'vue'
+import { pluginDisplayName } from '@/utils/pluginDisplay'
 import { getInstalledPlugins } from '@/api/pluginInstanceManage'
 import { getPluginInstanceLogLevels } from '@/api/pluginLogLevel'
 import type { Plugin, PluginInstanceLogLevelOverview } from '@/api/types'
@@ -63,7 +64,7 @@ export function usePluginInstanceOverview(pluginId: Ref<string>) {
       const plugin = pluginsById.get(item.instance_id.toLowerCase())
       return {
         instanceId: item.instance_id,
-        displayName: plugin?.plugin_name || item.instance_id,
+        displayName: pluginDisplayName(plugin) || item.instance_id,
         isHost: item.instance_id.toLowerCase() === hostId,
         isDefaultTarget: plugin?.is_default_target === true,
         configuredLevel: item.configured_level ?? null,

@@ -7,7 +7,14 @@ const MAX_PINNED_PLUGINS = 6
 
 interface RecentPlugin {
   id: string
+  // 展示名称（原文）
   plugin_name: string
+  // 当前语言的展示名称，展示优先使用，缺失时回退原文
+  plugin_name_i18n?: string
+  // 展示描述（原文）
+  plugin_desc?: string
+  // 当前语言的展示描述，展示优先使用，缺失时回退原文
+  plugin_desc_i18n?: string
   plugin_icon?: string
   has_page: boolean
   state: boolean
@@ -20,6 +27,9 @@ function pluginToRecentPlugin(plugin: Plugin): RecentPlugin {
   return {
     id: plugin.id || '',
     plugin_name: plugin.plugin_name || '',
+    plugin_name_i18n: plugin.plugin_name_i18n,
+    plugin_desc: plugin.plugin_desc,
+    plugin_desc_i18n: plugin.plugin_desc_i18n,
     plugin_icon: plugin.plugin_icon,
     has_page: plugin.has_page || false,
     state: plugin.state || false,
@@ -33,6 +43,9 @@ function recentPluginToPlugin(recentPlugin: RecentPlugin): Plugin {
   return {
     id: recentPlugin.id,
     plugin_name: recentPlugin.plugin_name,
+    plugin_name_i18n: recentPlugin.plugin_name_i18n,
+    plugin_desc: recentPlugin.plugin_desc,
+    plugin_desc_i18n: recentPlugin.plugin_desc_i18n,
     plugin_icon: recentPlugin.plugin_icon,
     has_page: recentPlugin.has_page,
     state: recentPlugin.state,

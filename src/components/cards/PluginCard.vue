@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { vNativeCardMenu, nativeCardAction, type NativeCardMenuBinding } from '@/native/card'
+import { pluginDisplayDesc, pluginDisplayName } from '@/utils/pluginDisplay'
 import type { NativeMenuEntry } from '@/native/menu'
 import { useToast } from 'vue-toastification'
 import { useConfirm } from '@/composables/useConfirm'
@@ -151,7 +152,9 @@ const showRuntimeStatusDot = computed(() => !runtimeStatus.value || runtimeStatu
 const runtimeStatusDotColor = computed(() => (props.plugin?.state ? 'success' : 'secondary'))
 const runtimeStatusText = computed(() => {
   if (props.installing) {
-    return props.updating ? t('plugin.updating', { name: props.plugin?.plugin_name }) : t('plugin.installingPlugin')
+    return props.updating
+      ? t('plugin.updating', { name: pluginDisplayName(props.plugin) })
+      : t('plugin.installingPlugin')
   }
   const status = runtimeStatus.value
   const statusKey = status
@@ -286,15 +289,15 @@ async function openSourceAction() {
 async function uninstallPlugin() {
   const isConfirmed = await createConfirm({
     title: t('common.confirm'),
-    content: t('plugin.confirmUninstall', { name: props.plugin?.plugin_name }),
+    content: t('plugin.confirmUninstall', { name: pluginDisplayName(props.plugin) }),
   })
 
   if (!isConfirmed) return
 
-  showPluginProgress(t('plugin.uninstalling', { name: props.plugin?.plugin_name }))
+  showPluginProgress(t('plugin.uninstalling', { name: pluginDisplayName(props.plugin) }))
   try {
     await api.delete(`plugin/${props.plugin?.id}`, { feedback: 'silent' })
-    $toast.success(t('plugin.uninstallSuccess', { name: props.plugin?.plugin_name }))
+    $toast.success(t('plugin.uninstallSuccess', { name: pluginDisplayName(props.plugin) }))
 
     emit('remove')
     // 生命周期成功后刷新动态导航。
@@ -302,7 +305,7 @@ async function uninstallPlugin() {
   } catch (error) {
     $toast.error(
       t('plugin.uninstallFailed', {
-        name: props.plugin?.plugin_name,
+        name: pluginDisplayName(props.plugin),
         message: getApiBusinessErrorMessage(error) || t('common.serverConnectionFailed'),
       }),
     )
@@ -353,12 +356,12 @@ async function reloadPlugin() {
   try {
     await reloadPluginRuntime(pluginId)
     await Promise.all([pluginRuntimeStore.refreshNow(), pluginSidebarNavStore.ensureSidebarNav(true)])
-    $toast.success(t('plugin.reloadSuccess', { name: props.plugin?.plugin_name }))
+    $toast.success(t('plugin.reloadSuccess', { name: pluginDisplayName(props.plugin) }))
     emit('save')
   } catch (error) {
     $toast.error(
       t('plugin.reloadFailed', {
-        name: props.plugin?.plugin_name,
+        name: pluginDisplayName(props.plugin),
         message: getApiBusinessErrorMessage(error) || t('common.serverConnectionFailed'),
       }),
     )
@@ -437,21 +440,21 @@ function handleRatingClick() {
 async function resetPlugin() {
   const isConfirmed = await createConfirm({
     title: t('common.confirm'),
-    content: t('plugin.confirmReset', { name: props.plugin?.plugin_name }),
+    content: t('plugin.confirmReset', { name: pluginDisplayName(props.plugin) }),
   })
 
   if (!isConfirmed) return
 
   try {
     await api.get(`plugin/reset/${props.plugin?.id}`, { feedback: 'silent' })
-    $toast.success(t('plugin.resetSuccess', { name: props.plugin?.plugin_name }))
+    $toast.success(t('plugin.resetSuccess', { name: pluginDisplayName(props.plugin) }))
     emit('save')
     // 生命周期成功后刷新动态导航。
     void pluginSidebarNavStore.ensureSidebarNav(true)
   } catch (error) {
     $toast.error(
       t('plugin.resetFailed', {
-        name: props.plugin?.plugin_name,
+        name: pluginDisplayName(props.plugin),
         message: getApiBusinessErrorMessage(error) || t('common.serverConnectionFailed'),
       }),
     )
@@ -473,7 +476,7 @@ async function updatePlugin(releaseVersion?: string, repoUrl?: string) {
     const isConfirmed = await createConfirm({
       title: t('common.confirm'),
       content: t('plugin.confirmInstallOldRelease', {
-        name: props.plugin?.plugin_name,
+        name: pluginDisplayName(props.plugin),
         version: releaseVersion,
       }),
       confirmText: t('common.confirm'),
@@ -720,7 +723,7 @@ async function executePluginClone(submission: PluginCloneSubmission) {
 
   try {
     const progressKey = submission.restoring ? 'plugin.cloneRestoring' : 'plugin.cloning'
-    showPluginProgress(t(progressKey, { name: props.plugin?.plugin_name }))
+    showPluginProgress(t(progressKey, { name: pluginDisplayName(props.plugin) }))
 
     const outcome = await createPluginClone(pluginId, submission.request)
 
@@ -873,7 +876,7 @@ const advancedDropdownItems = [
 /** 高级操作插在原“查看数据”之后，即使该项隐藏也保留原子菜单位置及运行时禁用规则。 */
 const nativeCardMenu = computed<NativeCardMenuBinding>(() => ({
   key: props.plugin?.id && JSON.stringify([props.plugin.id, props.plugin.repo_url]),
-  title: props.plugin?.plugin_name,
+  title: pluginDisplayName(props.plugin),
   available: () => !props.sortable,
   items: () =>
     dropdownItems.value.flatMap<NativeMenuEntry>(item => [
@@ -968,8 +971,8 @@ watch(
                     class="plugin-card__state-dot"
                     :aria-label="props.plugin?.state ? t('plugin.running') : t('plugin.disable')"
                   />
-                  <span class="plugin-card__title-text plugin-card__name" :title="props.plugin?.plugin_name">
-                    {{ props.plugin?.plugin_name }}
+                  <span class="plugin-card__title-text plugin-card__name" :title="pluginDisplayName(props.plugin)">
+                    {{ pluginDisplayName(props.plugin) }}
                   </span>
                 </VCardTitle>
                 <button
@@ -1019,7 +1022,7 @@ watch(
               <div class="plugin-card__body">
                 <div class="plugin-card__body-main">
                   <div class="plugin-card__desc line-clamp-2">
-                    {{ props.plugin?.plugin_desc }}
+                    {{ pluginDisplayDesc(props.plugin) }}
                   </div>
                 </div>
                 <div class="plugin-card__icon-slot" :class="{ 'cursor-move': props.sortable && display.mdAndUp.value }">

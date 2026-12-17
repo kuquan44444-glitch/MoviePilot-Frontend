@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { useToast } from 'vue-toastification'
+import { pluginDisplayName } from '@/utils/pluginDisplay'
 import api from '@/api'
 import type { NotificationSwitchConf } from '@/api/types'
 import type {
@@ -302,7 +303,7 @@ function openCommonPluginEditor() {
 
 function openPluginOverrideEditor(plugin: PluginNotificationTypesItem) {
   const key = buildPluginTemplateKey(plugin.plugin_id)
-  void openEditor(key, `${plugin.plugin_name} · ${t('setting.notification.pluginOverrideSubtitle')}`)
+  void openEditor(key, `${pluginDisplayName(plugin)} · ${t('setting.notification.pluginOverrideSubtitle')}`)
 }
 
 /** 经统一确认弹窗确认后，从完整映射中移除插件覆盖键并携带最新 revision 提交保存。 */
@@ -360,7 +361,7 @@ async function removePluginOverride(pluginId: string, displayName: string, orpha
 }
 
 function clearPluginOverride(plugin: PluginNotificationTypesItem) {
-  void removePluginOverride(plugin.plugin_id, plugin.plugin_name, false)
+  void removePluginOverride(plugin.plugin_id, pluginDisplayName(plugin) || plugin.plugin_id, false)
 }
 
 function deleteOrphanOverride(pluginId: string) {
@@ -620,7 +621,7 @@ useSilentSettingRefresh(loadPageData, {
                     <img
                       v-if="resolvePluginIcon(plugin)"
                       :src="resolvePluginIcon(plugin)!"
-                      :alt="plugin.plugin_name"
+                      :alt="pluginDisplayName(plugin)"
                       class="plugin-override-icon-img"
                       @error="markPluginIconError(plugin)"
                     />
@@ -628,7 +629,7 @@ useSilentSettingRefresh(loadPageData, {
                   </div>
                   <div class="plugin-override-info">
                     <div class="plugin-override-title-row">
-                      <span class="plugin-override-name">{{ plugin.plugin_name }}</span>
+                      <span class="plugin-override-name">{{ pluginDisplayName(plugin) }}</span>
                       <VChip size="x-small" variant="tonal" :color="plugin.configured ? 'primary' : undefined">
                         {{
                           t(

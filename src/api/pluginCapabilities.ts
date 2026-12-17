@@ -4,6 +4,8 @@ import api from '@/api'
 export interface PluginRuntimeCommandCapability {
   cmd: string
   desc?: string
+  // 当前语言的命令说明，展示优先使用，缺失时回退原文
+  desc_i18n?: string
   plugin_id?: string
 }
 
@@ -11,12 +13,16 @@ export interface PluginRuntimeCommandCapability {
 export interface PluginRuntimeActionCapability {
   id: string
   name?: string
+  // 当前语言的动作名称，展示优先使用，缺失时回退原文
+  name_i18n?: string
 }
 
 /** 按插件归组的动作元数据。 */
 export interface PluginRuntimeActionGroup {
   plugin_id?: string
   plugin_name?: string
+  // 当前语言的插件名称，展示优先使用，缺失时回退原文
+  plugin_name_i18n?: string
   actions: PluginRuntimeActionCapability[]
 }
 
@@ -24,6 +30,8 @@ export interface PluginRuntimeActionGroup {
 export interface PluginRuntimeServiceCapability {
   id: string
   name?: string
+  // 当前语言的服务名称，展示优先使用，缺失时回退原文
+  name_i18n?: string
   trigger?: string
 }
 
@@ -54,6 +62,7 @@ function normalizePluginRuntimeCapabilities(value: unknown): PluginRuntimeCapabi
               {
                 cmd,
                 ...(readText(record, 'desc') ? { desc: readText(record, 'desc') } : {}),
+                ...(readText(record, 'desc_i18n') ? { desc_i18n: readText(record, 'desc_i18n') } : {}),
                 ...(readText(record, 'plugin_id') ? { plugin_id: readText(record, 'plugin_id') } : {}),
               },
             ]
@@ -69,7 +78,15 @@ function normalizePluginRuntimeCapabilities(value: unknown): PluginRuntimeCapabi
               if (!item || typeof item !== 'object' || Array.isArray(item)) return []
               const action = item as Record<string, unknown>
               const id = readText(action, 'id')
-              return id ? [{ id, ...(readText(action, 'name') ? { name: readText(action, 'name') } : {}) }] : []
+              return id
+                ? [
+                    {
+                      id,
+                      ...(readText(action, 'name') ? { name: readText(action, 'name') } : {}),
+                      ...(readText(action, 'name_i18n') ? { name_i18n: readText(action, 'name_i18n') } : {}),
+                    },
+                  ]
+                : []
             })
           : []
         if (!items.length) return []
@@ -78,6 +95,7 @@ function normalizePluginRuntimeCapabilities(value: unknown): PluginRuntimeCapabi
             actions: items,
             ...(readText(record, 'plugin_id') ? { plugin_id: readText(record, 'plugin_id') } : {}),
             ...(readText(record, 'plugin_name') ? { plugin_name: readText(record, 'plugin_name') } : {}),
+            ...(readText(record, 'plugin_name_i18n') ? { plugin_name_i18n: readText(record, 'plugin_name_i18n') } : {}),
           },
         ]
       })
@@ -92,6 +110,7 @@ function normalizePluginRuntimeCapabilities(value: unknown): PluginRuntimeCapabi
               {
                 id,
                 ...(readText(record, 'name') ? { name: readText(record, 'name') } : {}),
+                ...(readText(record, 'name_i18n') ? { name_i18n: readText(record, 'name_i18n') } : {}),
                 ...(readText(record, 'trigger') ? { trigger: readText(record, 'trigger') } : {}),
               },
             ]

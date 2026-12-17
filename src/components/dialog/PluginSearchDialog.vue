@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { getLogoUrl } from '@/utils/imageUtils'
+import { pluginDisplayDesc, pluginDisplayLabel, pluginDisplayName } from '@/utils/pluginDisplay'
 import type { Plugin } from '@/api/types'
 import { useDisplay } from 'vuetify'
 import { useI18n } from 'vue-i18n'
@@ -119,16 +120,18 @@ function closeDialog() {
                   </VAvatar>
                 </template>
                 <div class="plugin-search-result-heading">
-                  <VListItemTitle class="plugin-search-result-name">{{ item.plugin_name }}</VListItemTitle>
+                  <VListItemTitle class="plugin-search-result-name">{{ pluginDisplayName(item) }}</VListItemTitle>
                   <span class="plugin-search-result-version text-caption text-medium-emphasis">
                     v{{ item.plugin_version }}
                   </span>
                   <VIcon v-if="item.installed" color="success" icon="mdi-check-circle" size="small" />
                 </div>
-                <p class="plugin-search-result-description text-body-2 text-medium-emphasis">{{ item.plugin_desc }}</p>
-                <div v-if="item.plugin_label" class="plugin-search-result-labels">
+                <p class="plugin-search-result-description text-body-2 text-medium-emphasis">
+                  {{ pluginDisplayDesc(item) }}
+                </p>
+                <div v-if="pluginDisplayLabel(item)" class="plugin-search-result-labels">
                   <VChip
-                    v-for="label in pluginLabels(item.plugin_label)"
+                    v-for="label in pluginLabels(pluginDisplayLabel(item))"
                     :key="label"
                     variant="tonal"
                     size="small"

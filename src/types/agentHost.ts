@@ -111,14 +111,20 @@ export interface AgentPetDeclaration {
   plugin_id: string
   /** 提供联邦资源的源插件 ID。 */
   source_plugin_id: string
-  /** 插件展示名。 */
+  /** 插件展示名（原文）。 */
   plugin_name: string
+  /** 当前语言的插件展示名，展示优先使用，缺失时回退原文。 */
+  plugin_name_i18n?: string | null
   /** 插件内唯一的形象 key。 */
   key: string
-  /** 形象展示名。 */
+  /** 形象展示名（原文）。 */
   name: string
-  /** 一句话说明。 */
+  /** 当前语言的形象展示名，展示优先使用，缺失时回退原文。 */
+  name_i18n?: string | null
+  /** 一句话说明（原文）。 */
   description?: string | null
+  /** 当前语言的一句话说明，展示优先使用，缺失时回退原文。 */
+  description_i18n?: string | null
   /** 形象模式。 */
   mode: AgentPetMode
   /** 联邦暴露名，例如 `AgentPet` 对应 `./AgentPet`。 */

@@ -107,8 +107,18 @@ interface PluginDashboardMetaItem {
   id: string
   /** 多仪表板入口键；空值表示插件唯一仪表板。 */
   key?: string
-  /** 插件声明的仪表板显示名称。 */
+  /** 插件声明的仪表板显示名称（原文）。 */
   name?: string
+  /** 当前语言的仪表板显示名称，展示优先使用，缺失时回退原文。 */
+  name_i18n?: string
+  /** 仪表板说明（原文）。 */
+  description?: string
+  /** 当前语言的仪表板说明，展示优先使用，缺失时回退原文。 */
+  description_i18n?: string
+  /** 仪表板副标题（原文）。 */
+  subtitle?: string
+  /** 当前语言的仪表板副标题，展示优先使用，缺失时回退原文。 */
+  subtitle_i18n?: string
 }
 
 // 是否处于仪表板布局编辑模式
@@ -1327,7 +1337,8 @@ async function getPluginDashboard(id: string, key: string, metaGeneration: numbe
       // 名称替换为元信息的名称
       const meta = pluginDashboardMeta.value.find(item => item.id === id && (item.key ?? '') === key)
       if (!meta) return
-      if (meta.name) res.name = meta.name
+      // 展示名优先当前语言译文，缺失时回退原文与仪表板自带名称。
+      res.name = meta.name_i18n || meta.name || res.name_i18n || res.name
       // 保存到仪表板配置中，如果已经存在则替换
       const index = dashboardConfigs.value.findIndex(
         (item: { id: string; key: string }) => item.id === id && item.key === key,

@@ -3635,6 +3635,10 @@ export default {
       aiAgentOutputLanguage: 'Ngôn ngữ đầu ra trợ lý',
       aiAgentOutputLanguageHint:
         'Buộc trợ lý thông minh dùng ngôn ngữ đã chọn trả lời người dùng, mặc định dùng tiếng Trung giản thể',
+      systemLocale: 'Ngôn ngữ hệ thống',
+      systemLocaleHint:
+        'Ngôn ngữ cho thông báo nền và chữ hệ thống; ngôn ngữ giao diện vẫn theo trình duyệt hoặc lựa chọn cá nhân',
+      systemLocaleVi: 'Tiếng Việt',
       aiAgentLanguageZhCN: 'Tiếng Trung giản thể',
       aiAgentLanguageZhTW: 'Tiếng Trung phồn thể',
       aiAgentLanguageEn: 'English',

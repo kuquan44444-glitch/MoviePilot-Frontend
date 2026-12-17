@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { getPluginDataSummary, type PluginDataSummary, type PluginDataValueType } from '@/api/pluginData'
+import { pluginDisplayName } from '@/utils/pluginDisplay'
 import type { Plugin } from '@/api/types'
 import { useDisplay } from 'vuetify'
 import { useI18n } from 'vue-i18n'
@@ -76,7 +77,7 @@ watch(() => props.plugin.id, loadSummary, { immediate: true })
         <VCardTitle class="d-flex align-center ga-2 pe-8">
           <VIcon icon="mdi-database-eye-outline" />
           <span class="plugin-data-summary-dialog__title">
-            {{ t('plugin.dataSummaryTitle', { name: props.plugin.plugin_name }) }}
+            {{ t('plugin.dataSummaryTitle', { name: pluginDisplayName(props.plugin) }) }}
           </span>
         </VCardTitle>
       </VCardItem>

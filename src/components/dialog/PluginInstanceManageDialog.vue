@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { getApiErrorMessage } from '@/api'
+import { pluginDisplayName } from '@/utils/pluginDisplay'
 import {
   clearPluginInstanceDefaultTarget,
   setPluginInstanceDefaultTarget,
@@ -293,7 +294,7 @@ watch(targetPluginId, () => {
         <VCardTitle class="d-flex align-center ga-2 pe-8">
           <VIcon icon="mdi-tune-variant" />
           <span class="plugin-instance-manage-dialog__title">
-            {{ t('plugin.instanceManageTitle', { name: props.plugin?.plugin_name || props.plugin?.id }) }}
+            {{ t('plugin.instanceManageTitle', { name: pluginDisplayName(props.plugin) || props.plugin?.id }) }}
           </span>
         </VCardTitle>
       </VCardItem>

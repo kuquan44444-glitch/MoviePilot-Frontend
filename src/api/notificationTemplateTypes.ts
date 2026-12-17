@@ -22,12 +22,19 @@ export type NotificationTemplates = Partial<Record<NotificationTemplateKey, Noti
 export interface PluginNotificationTypeInfo {
   type: string
   name: string
+  // 当前语言的类型名称，展示优先使用，缺失时回退原文
+  name_i18n?: string | null
   description?: string | null
+  // 当前语言的类型说明，展示优先使用，缺失时回退原文
+  description_i18n?: string | null
 }
 /** 已加载且声明了通知类型的源插件；configured 表示已保存该插件的覆盖。 */
 export interface PluginNotificationTypesItem {
   plugin_id: string
+  // 源插件展示名（原文）
   plugin_name: string
+  // 当前语言的源插件展示名，展示优先使用，缺失时回退原文
+  plugin_name_i18n?: string | null
   /** 与插件列表相同的图标引用，可为网络地址或本地文件名。 */
   plugin_icon?: string | null
   types: PluginNotificationTypeInfo[]

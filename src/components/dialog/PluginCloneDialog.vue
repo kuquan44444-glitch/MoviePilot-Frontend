@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { pluginDisplayDesc, pluginDisplayName } from '@/utils/pluginDisplay'
 import {
   CLONE_SUFFIX_MAX_LENGTH,
   CLONE_SUFFIX_PATTERN,
@@ -136,8 +137,8 @@ const unmappedServerErrors = computed(() =>
 function initializeCloneForm() {
   cloneForm.value = {
     suffix: '',
-    name: t('plugin.cloneDefaultName', { name: props.plugin?.plugin_name }),
-    description: t('plugin.cloneDefaultDescription', { description: props.plugin?.plugin_desc }),
+    name: t('plugin.cloneDefaultName', { name: pluginDisplayName(props.plugin) }),
+    description: t('plugin.cloneDefaultDescription', { description: pluginDisplayDesc(props.plugin) }),
     icon: props.plugin?.plugin_icon || '',
   }
   restorePrevious.value = true
@@ -238,7 +239,7 @@ onMounted(() => {
           <VIcon :icon="isRestoring ? 'mdi-backup-restore' : 'mdi-content-copy'" class="me-2" />
         </template>
         <VCardTitle>{{ isRestoring ? t('plugin.cloneRestoreTitle') : t('plugin.cloneTitle') }}</VCardTitle>
-        <VCardSubtitle>{{ t('plugin.cloneSubtitle', { name: props.plugin?.plugin_name }) }}</VCardSubtitle>
+        <VCardSubtitle>{{ t('plugin.cloneSubtitle', { name: pluginDisplayName(props.plugin) }) }}</VCardSubtitle>
       </VCardItem>
       <VDialogCloseBtn v-model="visible" />
       <VDivider />

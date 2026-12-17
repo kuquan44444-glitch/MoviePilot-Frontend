@@ -19,7 +19,7 @@ export function navMenuFromPluginSidebarItem(
   const section = item.section || 'system'
   const header = pluginSidebarSectionToHeaderKey(section, t)
   return {
-    title: item.title,
+    title: item.title_i18n || item.title,
     icon: item.icon,
     iconColor: 'primary',
     to: {

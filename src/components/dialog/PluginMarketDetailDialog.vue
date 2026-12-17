@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import api from '@/api'
+import { pluginDisplayDesc, pluginDisplayName } from '@/utils/pluginDisplay'
 import { getApiBusinessErrorMessage, isApiBusinessFailure } from '@/api/client'
 import { getPluginDocumentationUrl, normalizePluginDocumentationUrl } from '@/api/pluginDocumentation'
 import {
@@ -344,7 +345,7 @@ async function confirmSourceTransition() {
 
   const confirmationContent = [
     t(bindingSource ? 'plugin.confirmSourceBind' : 'plugin.confirmSourceChange', {
-      name: props.plugin.plugin_name,
+      name: pluginDisplayName(props.plugin),
       current: trustedSourceLabel(),
       target: sourceCandidateLabel(target),
     }),
@@ -417,7 +418,7 @@ async function installPlugin(releaseVersion?: string, repoUrl?: string) {
     const isConfirmed = await createConfirm({
       title: t('common.confirm'),
       content: t('plugin.confirmInstallOldRelease', {
-        name: props.plugin?.plugin_name,
+        name: pluginDisplayName(props.plugin),
         version: releaseVersion,
       }),
       confirmText: t('common.confirm'),
@@ -429,7 +430,11 @@ async function installPlugin(releaseVersion?: string, repoUrl?: string) {
   if (sourceUnavailable.value) {
     $toast.error(
       (sourceOptions.value?.selection_reason &&
-        translateServerMessage(sourceOptions.value.selection_reason, (key, params) => t(key, params ?? {}), locale.value)) ||
+        translateServerMessage(
+          sourceOptions.value.selection_reason,
+          (key, params) => t(key, params ?? {}),
+          locale.value,
+        )) ||
         t('plugin.sourceUnavailable'),
     )
     return
@@ -463,7 +468,7 @@ async function installPlugin(releaseVersion?: string, repoUrl?: string) {
       title: t('plugin.confirmSourceChangeTitle'),
       content: [
         t('plugin.confirmSourceChange', {
-          name: props.plugin?.plugin_name,
+          name: pluginDisplayName(props.plugin),
           current: trustedSourceLabel(),
           target: sourceCandidateLabel(selectedCandidate),
         }),
@@ -483,7 +488,7 @@ async function installPlugin(releaseVersion?: string, repoUrl?: string) {
       title: t('plugin.confirmThirdPartyInstallTitle'),
       content: [
         t('plugin.confirmThirdPartyInstall', {
-          name: props.plugin?.plugin_name,
+          name: pluginDisplayName(props.plugin),
           target: sourceCandidateLabel(explicitSource),
         }),
         t('plugin.thirdPartySourceRisk'),
@@ -506,9 +511,9 @@ async function installPlugin(releaseVersion?: string, repoUrl?: string) {
   try {
     showInstallProgress(
       isInstalled.value && !releaseVersion
-        ? t('plugin.updating', { name: props.plugin?.plugin_name })
+        ? t('plugin.updating', { name: pluginDisplayName(props.plugin) })
         : t('plugin.installing', {
-            name: props.plugin?.plugin_name,
+            name: pluginDisplayName(props.plugin),
             version: releaseVersion || props?.plugin?.plugin_version,
           }),
     )
@@ -545,7 +550,7 @@ async function installPlugin(releaseVersion?: string, repoUrl?: string) {
 
     const toastKey = isInstalled.value ? 'plugin.updateSuccess' : 'plugin.installSuccess'
     const restartToastKey = isInstalled.value ? 'plugin.updateRestartRequired' : 'plugin.installRestartRequired'
-    const toast = t(outcome?.restart_required ? restartToastKey : toastKey, { name: props.plugin?.plugin_name })
+    const toast = t(outcome?.restart_required ? restartToastKey : toastKey, { name: pluginDisplayName(props.plugin) })
     if (outcome?.restart_required) $toast.warning(toast)
     else $toast.success(toast)
     void pluginRuntimeStore.refreshNow()
@@ -556,7 +561,7 @@ async function installPlugin(releaseVersion?: string, repoUrl?: string) {
   } catch (error) {
     $toast.error(
       t(failureMessageKey, {
-        name: props.plugin?.plugin_name,
+        name: pluginDisplayName(props.plugin),
         message: getApiBusinessErrorMessage(error) || t('common.serverConnectionFailed'),
       }),
     )
@@ -621,7 +626,7 @@ async function submitPluginRating() {
     rating.value = result
     selectedRating.value = result.user_rating || selectedRating.value
     emit('rating', result)
-    $toast.success(t('plugin.ratingSuccess', { name: props.plugin?.plugin_name }))
+    $toast.success(t('plugin.ratingSuccess', { name: pluginDisplayName(props.plugin) }))
   } catch (error) {
     console.error(error)
     const businessMessage = getApiBusinessErrorMessage(error)
@@ -694,10 +699,10 @@ onUnmounted(() => {
             <VImg :src="pluginIconPath()" aspect-ratio="4/3" cover @error="imageLoadError = true" />
           </VAvatar>
           <h2 class="plugin-market-detail__title">
-            {{ props.plugin?.plugin_name }}
+            {{ pluginDisplayName(props.plugin) }}
           </h2>
-          <p v-if="props.plugin?.plugin_desc" class="plugin-market-detail__description">
-            {{ props.plugin?.plugin_desc }}
+          <p v-if="pluginDisplayDesc(props.plugin)" class="plugin-market-detail__description">
+            {{ pluginDisplayDesc(props.plugin) }}
           </p>
           <div v-if="rating.rating_count > 0" class="plugin-market-detail__header-rating">
             <PluginRatingDisplay :rating="rating.average_rating" :count="rating.rating_count" :icon-size="18" />
@@ -831,7 +836,9 @@ onUnmounted(() => {
             </dl>
 
             <p v-if="sourceUnavailable" class="plugin-market-detail-source__message--error" role="alert">
-              {{ translateServerMessage(sourceOptions.selection_reason, (key, params) => t(key, params ?? {}), locale) }}
+              {{
+                translateServerMessage(sourceOptions.selection_reason, (key, params) => t(key, params ?? {}), locale)
+              }}
             </p>
 
             <VRadioGroup

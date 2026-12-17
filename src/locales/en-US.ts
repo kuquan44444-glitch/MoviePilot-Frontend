@@ -3609,6 +3609,10 @@ export default {
       aiAgentOutputLanguage: 'Assistant Output Language',
       aiAgentOutputLanguageHint:
         'Force the AI assistant to reply in the selected language. Simplified Chinese is used by default.',
+      systemLocale: 'System Language',
+      systemLocaleHint:
+        'Language for background notifications and system text; the UI language still follows your browser or personal choice',
+      systemLocaleVi: 'Vietnamese',
       aiAgentLanguageZhCN: 'Simplified Chinese',
       aiAgentLanguageZhTW: 'Traditional Chinese',
       aiAgentLanguageEn: 'English',

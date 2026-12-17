@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import api from '@/api'
+import { pluginDisplayDesc, pluginDisplayName } from '@/utils/pluginDisplay'
 import type { Plugin } from '@/api/types'
 import { getLogoUrl } from '@/utils/imageUtils'
 import { useI18n } from 'vue-i18n'
@@ -140,7 +141,9 @@ function matchesPlugin(plugin: Plugin): boolean {
   const keyword = normalizedSearchKeyword.value
   if (!keyword) return true
 
-  return [plugin.plugin_name, plugin.id].some(value => value?.toLocaleLowerCase().includes(keyword))
+  return [pluginDisplayName(plugin), plugin.plugin_name, plugin.id].some(value =>
+    value?.toLocaleLowerCase().includes(keyword),
+  )
 }
 
 /** 获取有详情页面的插件 */
@@ -158,7 +161,7 @@ async function fetchPluginsWithPage() {
     // 只保留已安装且提供详情页面的插件。
     pluginsWithPage.value = allPlugins
       .filter(plugin => plugin.has_page)
-      .sort((a, b) => (a.plugin_name || '').localeCompare(b.plugin_name || ''))
+      .sort((a, b) => (pluginDisplayName(a) || '').localeCompare(pluginDisplayName(b) || ''))
   } catch (error) {
     console.error('获取插件列表失败:', error)
   } finally {
@@ -234,8 +237,8 @@ useNativeGlobalAction({
     /** 插件子菜单同时提供打开和固定操作，复用原有最近访问记录。 */
     const entry = (plugin: Plugin) => ({
       id: nativePanelId('plugin', plugin.id),
-      title: plugin.plugin_name || plugin.id || '',
-      subtitle: plugin.plugin_desc,
+      title: pluginDisplayName(plugin) || plugin.id || '',
+      subtitle: pluginDisplayDesc(plugin),
       icon: 'mdi-puzzle-outline',
       image: getPluginIcon(plugin),
       children: [
@@ -248,7 +251,7 @@ useNativeGlobalAction({
         },
         {
           id: nativePanelId('pin', plugin.id),
-          title: t(isPinned(plugin) ? 'plugin.unpinPlugin' : 'plugin.pinPlugin', { name: plugin.plugin_name }),
+          title: t(isPinned(plugin) ? 'plugin.unpinPlugin' : 'plugin.pinPlugin', { name: pluginDisplayName(plugin) }),
           icon: isPinned(plugin) ? 'mdi-pin-off-outline' : 'mdi-pin-outline',
           selected: isPinned(plugin),
           keepOpen: true,
@@ -358,14 +361,14 @@ useNativeGlobalAction({
                 <button
                   type="button"
                   class="plugin-item app-surface-shape"
-                  :aria-label="plugin.plugin_name"
+                  :aria-label="pluginDisplayName(plugin)"
                   @click="handlePluginClick(plugin)"
                 >
                   <VBadge dot :color="plugin.state ? 'success' : 'secondary'" location="top end">
                     <div class="plugin-icon" :style="{ background: getPluginBackgroundColor(plugin) }">
                       <VImg
                         :src="getPluginIcon(plugin)"
-                        :alt="plugin.plugin_name"
+                        :alt="pluginDisplayName(plugin)"
                         cover
                         class="rounded-lg"
                         @error="handleIconError(plugin)"
@@ -373,7 +376,7 @@ useNativeGlobalAction({
                       />
                     </div>
                   </VBadge>
-                  <div class="plugin-name">{{ plugin.plugin_name }}</div>
+                  <div class="plugin-name">{{ pluginDisplayName(plugin) }}</div>
                 </button>
                 <VBtn
                   v-if="isEditingFavorites"
@@ -382,7 +385,7 @@ useNativeGlobalAction({
                   variant="tonal"
                   color="primary"
                   class="pin-btn"
-                  :aria-label="t('plugin.unpinPlugin', { name: plugin.plugin_name })"
+                  :aria-label="t('plugin.unpinPlugin', { name: pluginDisplayName(plugin) })"
                   @click.stop="togglePluginPin(plugin)"
                 >
                   <VIcon icon="mdi-star" size="16" />
@@ -409,14 +412,14 @@ useNativeGlobalAction({
                 <button
                   type="button"
                   class="plugin-item app-surface-shape"
-                  :aria-label="plugin.plugin_name"
+                  :aria-label="pluginDisplayName(plugin)"
                   @click="handlePluginClick(plugin)"
                 >
                   <VBadge dot :color="plugin.state ? 'success' : 'secondary'" location="top end">
                     <div class="plugin-icon" :style="{ background: getPluginBackgroundColor(plugin) }">
                       <VImg
                         :src="getPluginIcon(plugin)"
-                        :alt="plugin.plugin_name"
+                        :alt="pluginDisplayName(plugin)"
                         cover
                         class="rounded-lg"
                         @error="handleIconError(plugin)"
@@ -424,7 +427,7 @@ useNativeGlobalAction({
                       />
                     </div>
                   </VBadge>
-                  <div class="plugin-name">{{ plugin.plugin_name }}</div>
+                  <div class="plugin-name">{{ pluginDisplayName(plugin) }}</div>
                 </button>
                 <VBtn
                   v-if="isEditingFavorites"
@@ -434,7 +437,7 @@ useNativeGlobalAction({
                   :color="isPinned(plugin) ? 'primary' : undefined"
                   class="pin-btn"
                   :aria-label="
-                    t(isPinned(plugin) ? 'plugin.unpinPlugin' : 'plugin.pinPlugin', { name: plugin.plugin_name })
+                    t(isPinned(plugin) ? 'plugin.unpinPlugin' : 'plugin.pinPlugin', { name: pluginDisplayName(plugin) })
                   "
                   @click.stop="togglePluginPin(plugin)"
                 >
@@ -457,7 +460,7 @@ useNativeGlobalAction({
                 <button
                   type="button"
                   class="plugin-item app-surface-shape"
-                  :aria-label="plugin.plugin_name"
+                  :aria-label="pluginDisplayName(plugin)"
                   @click="handlePluginClick(plugin)"
                 >
                   <VBadge
@@ -470,7 +473,7 @@ useNativeGlobalAction({
                     <div class="plugin-icon" :style="{ background: getPluginBackgroundColor(plugin) }">
                       <VImg
                         :src="getPluginIcon(plugin)"
-                        :alt="plugin.plugin_name"
+                        :alt="pluginDisplayName(plugin)"
                         cover
                         class="rounded-lg"
                         @load="src => handleIconLoaded(src, plugin)"
@@ -478,7 +481,7 @@ useNativeGlobalAction({
                       />
                     </div>
                   </VBadge>
-                  <div class="plugin-name">{{ plugin.plugin_name }}</div>
+                  <div class="plugin-name">{{ pluginDisplayName(plugin) }}</div>
                 </button>
                 <VBtn
                   v-if="isEditingFavorites"
@@ -488,7 +491,7 @@ useNativeGlobalAction({
                   :color="isPinned(plugin) ? 'primary' : undefined"
                   class="pin-btn"
                   :aria-label="
-                    t(isPinned(plugin) ? 'plugin.unpinPlugin' : 'plugin.pinPlugin', { name: plugin.plugin_name })
+                    t(isPinned(plugin) ? 'plugin.unpinPlugin' : 'plugin.pinPlugin', { name: pluginDisplayName(plugin) })
                   "
                   @click.stop="togglePluginPin(plugin)"
                 >
