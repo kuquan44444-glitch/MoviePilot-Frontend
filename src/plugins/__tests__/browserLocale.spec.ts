@@ -11,6 +11,8 @@ describe('browser locale selection', () => {
     ['zh-Hans-SG', 'zh-CN'],
     ['en-GB', 'en-US'],
     ['EN-us', 'en-US'],
+    ['vi-VN', 'vi-VN'],
+    ['vi', 'vi-VN'],
   ])('uses the full language identity for %s', (browser, expected) => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue([browser])
     expect(getBrowserLocale()).toBe(expected)
@@ -20,5 +22,7 @@ describe('browser locale selection', () => {
     expect(getBrowserLocale()).toBe('zh-TW')
     localStorage.setItem('MP_LOCALE', 'en-US')
     expect(getBrowserLocale()).toBe('en-US')
+    localStorage.setItem('MP_LOCALE', 'vi-VN')
+    expect(getBrowserLocale()).toBe('vi-VN')
   })
 })

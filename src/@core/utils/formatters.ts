@@ -2,7 +2,8 @@ import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import 'dayjs/locale/zh-cn'
 import 'dayjs/locale/zh-tw'
-import { getCurrentLocale } from '@/plugins/i18n'
+import 'dayjs/locale/vi'
+import i18n, { getCurrentLocale } from '@/plugins/i18n'
 import type { SupportedLocale } from '@/types/i18n'
 
 import { isToday } from './index'
@@ -14,6 +15,7 @@ const relativeTimeLocales: Record<SupportedLocale, string> = {
   'zh-CN': 'zh-cn',
   'zh-TW': 'zh-tw',
   'en-US': 'en',
+  'vi-VN': 'vi',
 }
 
 export function avatarText(value: string) {
@@ -139,13 +141,14 @@ export function formatSeconds(seconds: number) {
 
   let formattedTime = ''
 
-  if (hours > 0) formattedTime += `${hours}小时`
+  if (hours > 0) formattedTime += i18n.global.t('common.durationHours', { count: hours })
 
-  if (minutes > 0) formattedTime += `${minutes}分`
+  if (minutes > 0) formattedTime += i18n.global.t('common.durationMinutes', { count: minutes })
 
-  if ((remainingSeconds > 0 || formattedTime === '') && hours <= 0) formattedTime += `${remainingSeconds}秒`
+  if ((remainingSeconds > 0 || formattedTime === '') && hours <= 0)
+    formattedTime += i18n.global.t('common.durationSeconds', { count: remainingSeconds })
 
-  return formattedTime
+  return formattedTime.trimEnd()
 }
 
 // YYYY-MM-DD 转化为Date

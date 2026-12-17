@@ -349,6 +349,9 @@ export default {
   },
   common: {
     loadedCount: '已載入 {count} 條',
+    durationHours: '{count}小時',
+    durationMinutes: '{count}分',
+    durationSeconds: '{count}秒',
     confirm: '確認',
     cancel: '取消',
     back: '返回',

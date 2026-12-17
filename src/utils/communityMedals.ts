@@ -112,7 +112,7 @@ export interface MedalCatalogEntry {
   /** auto 由定时任务按公开数据计算，manual 由维护者在 Wiki 登记颁发 */
   how: 'auto' | 'manual'
   /** 勋章名是专名，三种语言各自定名 */
-  names: { 'zh-CN': string; 'zh-TW': string; 'en-US': string }
+  names: { 'zh-CN': string; 'zh-TW': string; 'en-US': string; 'vi-VN': string }
   palette: MedalPalette
   /** 线描徽记路径，画在 16 格画布上，单线圆头；用于切换标签、空状态介绍与缺图后备 */
   emblem: string
@@ -123,7 +123,7 @@ export const MEDAL_CATALOG: Record<MedalKey, MedalCatalogEntry> = {
     key: 'code',
     kind: 'ladder',
     how: 'auto',
-    names: { 'zh-CN': '编剧', 'zh-TW': '編劇', 'en-US': 'Screenwriter' },
+    names: { 'zh-CN': '编剧', 'zh-TW': '編劇', 'en-US': 'Screenwriter', 'vi-VN': 'Biên kịch' },
     palette: { tone: '#3fc4c9', enamel: ['#0f5560', '#041b20'], ink: '#d2f1ef' },
     // 一支笔尖压着两行字
     emblem: 'M10.6 2.6l2.8 2.8-6.6 6.6-3.6.8.8-3.6ZM9.2 4l2.8 2.8M2.5 14h11',
@@ -132,7 +132,7 @@ export const MEDAL_CATALOG: Record<MedalKey, MedalCatalogEntry> = {
     key: 'plugin',
     kind: 'ladder',
     how: 'auto',
-    names: { 'zh-CN': '布景', 'zh-TW': '布景', 'en-US': 'Set Designer' },
+    names: { 'zh-CN': '布景', 'zh-TW': '布景', 'en-US': 'Set Designer', 'vi-VN': 'Thiết kế bối cảnh' },
     palette: { tone: '#e08a4c', enamel: ['#7d4321', '#211009'], ink: '#f3cb9c' },
     // 舞台上前后两片布景板
     emblem: 'M2 13.5h12M3.5 13.5V6.5l3.5-2v9M9 13.5V3.5l3.5 1.8v8.2',
@@ -141,7 +141,7 @@ export const MEDAL_CATALOG: Record<MedalKey, MedalCatalogEntry> = {
     key: 'maintainer',
     kind: 'single',
     how: 'manual',
-    names: { 'zh-CN': '主创', 'zh-TW': '主創', 'en-US': 'Core Crew' },
+    names: { 'zh-CN': '主创', 'zh-TW': '主創', 'en-US': 'Core Crew', 'vi-VN': 'Đội ngũ nòng cốt' },
     palette: { tone: '#9b7bff', enamel: ['#3d2380', '#120828'], ink: '#e0d6ff' },
     // 取景框里的播放三角
     emblem: 'M2.5 5.5v-3h3M10.5 2.5h3v3M13.5 10.5v3h-3M5.5 13.5h-3v-3M6.6 5.4 10.8 8l-4.2 2.6Z',
@@ -150,7 +150,7 @@ export const MEDAL_CATALOG: Record<MedalKey, MedalCatalogEntry> = {
     key: 'helper',
     kind: 'single',
     how: 'manual',
-    names: { 'zh-CN': '掌灯', 'zh-TW': '掌燈', 'en-US': 'Lamplighter' },
+    names: { 'zh-CN': '掌灯', 'zh-TW': '掌燈', 'en-US': 'Lamplighter', 'vi-VN': 'Người thắp đèn' },
     palette: { tone: '#e6b04a', enamel: ['#6e4a12', '#1f1304'], ink: '#f7dca0' },
     // 提灯与灯芯
     emblem: 'M8 1.8v1.6M6 3.4h4M5.2 5.4h5.6l-.7 6.4H5.9ZM6 13.8h4M8 7.2c1 .9 1 2.1 0 3-1-.9-1-2.1 0-3Z',
@@ -159,7 +159,7 @@ export const MEDAL_CATALOG: Record<MedalKey, MedalCatalogEntry> = {
     key: 'security',
     kind: 'single',
     how: 'manual',
-    names: { 'zh-CN': '守夜', 'zh-TW': '守夜', 'en-US': 'Night Watch' },
+    names: { 'zh-CN': '守夜', 'zh-TW': '守夜', 'en-US': 'Night Watch', 'vi-VN': 'Gác đêm' },
     palette: { tone: '#6f8dff', enamel: ['#1d2f7a', '#070c2e'], ink: '#d8e0fb' },
     // 一弯新月与一颗星
     emblem:
@@ -169,7 +169,7 @@ export const MEDAL_CATALOG: Record<MedalKey, MedalCatalogEntry> = {
     key: 'tester',
     kind: 'single',
     how: 'manual',
-    names: { 'zh-CN': '试映', 'zh-TW': '試映', 'en-US': 'Preview Screening' },
+    names: { 'zh-CN': '试映', 'zh-TW': '試映', 'en-US': 'Preview Screening', 'vi-VN': 'Chiếu thử' },
     palette: { tone: '#ff86b0', enamel: ['#6e1735', '#22050f'], ink: '#ffd3e2' },
     // 一格胶片里的播放三角
     emblem: 'M3 2.5h10v11H3ZM3 5h10M3 11h10M7 6.7 9.6 8 7 9.3Z',
@@ -178,7 +178,7 @@ export const MEDAL_CATALOG: Record<MedalKey, MedalCatalogEntry> = {
     key: 'pioneer',
     kind: 'single',
     how: 'manual',
-    names: { 'zh-CN': '启幕', 'zh-TW': '啟幕', 'en-US': 'Curtain Raiser' },
+    names: { 'zh-CN': '启幕', 'zh-TW': '啟幕', 'en-US': 'Curtain Raiser', 'vi-VN': 'Mở màn' },
     palette: { tone: '#e0524a', enamel: ['#6e1414', '#200404'], ink: '#ffd2c4' },
     // 拉开的幕布与一束光
     emblem: 'M2.5 2.5h11M3.6 2.5c0 3 .8 5 2.6 6.2M12.4 2.5c0 3-.8 5-2.6 6.2M8 6.4v7.1M6.4 13.5h3.2',

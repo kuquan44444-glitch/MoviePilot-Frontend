@@ -6,16 +6,19 @@ import { SUPPORTED_LOCALES, SupportedLocale } from '@/types/i18n'
 import zhCN from '@/locales/zh-CN'
 import zhTW from '@/locales/zh-TW'
 import enUS from '@/locales/en-US'
+import viVN from '@/locales/vi-VN'
 
 // 创建 i18n 实例
 const i18n = createI18n({
   legacy: false, // 使用组合式API
   locale: getBrowserLocale() || 'zh-CN', // 默认语言
-  fallbackLocale: 'zh-CN', // 回退语言
+  // 越南语缺失键先回退英文再回退简体中文，其余语言保持原有回退行为。
+  fallbackLocale: { 'vi-VN': ['en-US', 'zh-CN'], default: ['zh-CN'] },
   messages: {
     'zh-CN': zhCN,
     'zh-TW': zhTW,
     'en-US': enUS,
+    'vi-VN': viVN,
   },
   silentTranslationWarn: true,
   silentFallbackWarn: true,
@@ -44,6 +47,7 @@ export function getBrowserLocale(): SupportedLocale | null {
         return 'zh-CN'
       }
       if (locale.language === 'en') return 'en-US'
+      if (locale.language === 'vi') return 'vi-VN'
     } catch {
       // 浏览器扩展可能提供无效语言标签，继续尝试后续首选语言。
     }

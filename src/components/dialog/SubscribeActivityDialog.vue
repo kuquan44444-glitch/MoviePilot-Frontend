@@ -9,7 +9,7 @@ import { useGlobalSettingsStore } from '@/stores'
 import { useI18n } from 'vue-i18n'
 import { useId } from 'vue'
 import { useDisplay } from 'vuetify'
-import { en, zhHans, zhHant } from 'vuetify/locale'
+import { en, vi, zhHans, zhHant } from 'vuetify/locale'
 
 const SubscribeLogDialog = defineAsyncComponent(() => import('./SubscribeLogDialog.vue'))
 
@@ -118,7 +118,7 @@ const dateMenu = ref(false)
 const choosingDate = ref(false)
 const draftDate = ref<Date>()
 /** 只为此日历提供组件文案；日期适配器同时使用应用的地区语言标识。 */
-const datePickerMessages = { 'zh-CN': zhHans, 'zh-TW': zhHant, 'en-US': en }
+const datePickerMessages = { 'zh-CN': zhHans, 'zh-TW': zhHant, 'en-US': en, 'vi-VN': vi }
 const dateTriggerId = `activity-date-${useId()}`
 const expanded = ref<string | null>(null)
 /** 日期折叠与选中活动独立；批量选择也作用于随后加载的新日期。 */

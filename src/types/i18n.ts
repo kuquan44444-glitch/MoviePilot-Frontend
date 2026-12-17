@@ -20,6 +20,11 @@ export const SUPPORTED_LOCALES: Record<string, LocaleInfo> = {
     title: 'English',
     flag: '🇺🇸',
   },
+  'vi-VN': {
+    name: 'vi-VN',
+    title: 'Tiếng Việt',
+    flag: '🇻🇳',
+  },
 }
 
 export type SupportedLocale = keyof typeof SUPPORTED_LOCALES

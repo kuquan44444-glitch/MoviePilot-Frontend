@@ -362,6 +362,9 @@ export default {
   },
   common: {
     loadedCount: 'Loaded {count} items',
+    durationHours: '{count}h ',
+    durationMinutes: '{count}m ',
+    durationSeconds: '{count}s',
     confirm: 'Confirm',
     cancel: 'Cancel',
     back: 'Back',
