@@ -7138,7 +7138,7 @@ export default {
       "Không tải được thành phần trang đầy đủ của plugin. Với nhiều điểm vào, hãy cung cấp AppPage hoặc AppPage{'{Pascal}'} (xem tài liệu) và đảm bảo plugin đã được bật.",
     classifyTitle: 'Nhận diện và phân loại tài nguyên',
     classifyIntro:
-      'Tái sử dụng nhận diện media của MoviePilot và chỉ đổi vị trí lưu hoặc tên thư mục gốc của torrent thông qua trình tải. Không cào dữ liệu media và không sửa thẻ âm thanh.',
+      'Tái sử dụng nhận diện media của MoviePilot và chỉ đổi vị trí lưu hoặc tên thư mục gốc của torrent thông qua trình tải. Không lấy thông tin media và không sửa thẻ âm thanh.',
     systemClassify: 'Nhận diện tự động',
     manualDirectory: 'Chỉ định thư mục thủ công',
     typeLabel: 'Loại',
