@@ -1690,9 +1690,9 @@ function getHistoryStorageName(storage?: string) {
   if (!storage) return t('common.unknown')
 
   const fallbackNames: Record<string, string> = {
-    local: '本地',
-    downloads: '下载',
-    library: '媒体库',
+    local: t('storage.local'),
+    downloads: t('storage.downloads'),
+    library: t('storage.library'),
     smb: 'SMB',
   }
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>MoviePilot - 离线</title>
+  <title id="offline-title">MoviePilot - 离线</title>
   <link rel="icon" href="/favicon.ico">
   <style>
     :root {
@@ -128,20 +128,44 @@
       </svg>
     </div>
     
-    <h1>您当前处于离线状态</h1>
-    <p>无法连接到 MoviePilot 服务器。请检查您的网络连接后重试。</p>
+    <h1 id="offline-heading">您当前处于离线状态</h1>
+    <p id="offline-body">无法连接到 MoviePilot 服务器。请检查您的网络连接后重试。</p>
     
-    <button class="retry-button" onclick="window.location.reload()">
+    <button id="offline-retry" class="retry-button" onclick="window.location.reload()">
       重新加载
     </button>
     
     <div class="status-badge">
       <span class="status-dot"></span>
-      <span>离线状态</span>
+      <span id="offline-badge">离线状态</span>
     </div>
   </div>
   
   <script>
+    // 独立离线页不加载主站语言包，按已保存的界面语言或浏览器语言选择文案。
+    (function () {
+      var texts = {
+        'zh-CN': { title: 'MoviePilot - 离线', heading: '您当前处于离线状态', body: '无法连接到 MoviePilot 服务器。请检查您的网络连接后重试。', retry: '重新加载', badge: '离线状态' },
+        'zh-TW': { title: 'MoviePilot - 離線', heading: '您目前處於離線狀態', body: '無法連接到 MoviePilot 伺服器。請檢查您的網路連線後重試。', retry: '重新載入', badge: '離線狀態' },
+        'en-US': { title: 'MoviePilot - Offline', heading: 'You are currently offline', body: 'Unable to connect to the MoviePilot server. Please check your network connection and try again.', retry: 'Reload', badge: 'Offline' },
+        'vi-VN': { title: 'MoviePilot - Ngoại tuyến', heading: 'Bạn đang ngoại tuyến', body: 'Không thể kết nối tới máy chủ MoviePilot. Hãy kiểm tra kết nối mạng rồi thử lại.', retry: 'Tải lại', badge: 'Ngoại tuyến' }
+      };
+      var lang = '';
+      try { lang = localStorage.getItem('MP_LOCALE') || navigator.language || ''; } catch (e) { lang = navigator.language || ''; }
+      lang = lang.toLowerCase();
+      var key = lang.indexOf('vi') === 0 ? 'vi-VN'
+        : lang.indexOf('en') === 0 ? 'en-US'
+        : (lang.indexOf('zh-tw') === 0 || lang.indexOf('zh-hk') === 0 || lang.indexOf('hant') >= 0) ? 'zh-TW'
+        : 'zh-CN';
+      var text = texts[key];
+      document.documentElement.lang = key;
+      document.getElementById('offline-title').textContent = text.title;
+      document.getElementById('offline-heading').textContent = text.heading;
+      document.getElementById('offline-body').textContent = text.body;
+      document.getElementById('offline-retry').textContent = text.retry;
+      document.getElementById('offline-badge').textContent = text.badge;
+    })();
+
     // 监听网络状态变化
     window.addEventListener('online', function() {
       window.location.reload();

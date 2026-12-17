@@ -943,7 +943,7 @@
         const timeoutEl = document.getElementById('loading-timeout')
         if (timeoutEl) {
           // 适配多语言
-          const lang = navigator.language || 'zh-CN'
+          const lang = localStorage.getItem('MP_LOCALE') || navigator.language || 'zh-CN'
           const messages = {
             'zh-CN': {
               text: '页面加载似乎遇到了阻碍，请尝试',
@@ -957,6 +957,10 @@
               text: 'Page loading seems to be blocked, please try',
               btn: 'Clear Cache',
             },
+            'vi-VN': {
+              text: 'Trang có vẻ đang bị chặn khi tải, hãy thử',
+              btn: 'Xóa bộ nhớ đệm',
+            },
           }
 
           // 默认匹配前缀，如 en-GB 匹配 en-US 的逻辑
@@ -965,6 +969,8 @@
             msg = messages['zh-TW']
           } else if (lang.startsWith('en')) {
             msg = messages['en-US']
+          } else if (lang.startsWith('vi')) {
+            msg = messages['vi-VN']
           }
 
           const textNode = document.createTextNode(msg.text + ' ')

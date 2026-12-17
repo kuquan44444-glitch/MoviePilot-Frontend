@@ -24,6 +24,7 @@ import { useI18n } from 'vue-i18n'
 import { openSharedDialog } from '@/composables/useSharedDialog'
 import { useConfirm } from '@/composables/useConfirm'
 import { resolvePluginInstallBlock } from '@/composables/usePluginInstallBlock'
+import { translateServerMessage } from '@/utils/serverMessage'
 
 const ProgressDialog = defineAsyncComponent(() => import('@/components/dialog/ProgressDialog.vue'))
 const PluginVersionHistoryDialog = defineAsyncComponent(
@@ -31,7 +32,7 @@ const PluginVersionHistoryDialog = defineAsyncComponent(
 )
 
 // 多语言
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // 提示框
 const $toast = useToast()
@@ -80,7 +81,12 @@ const isInstalled = computed(() => Boolean(props.plugin?.installed))
 // 兼容性判据挡住安装时既禁用按钮也给出原因，避免用户点了没反应
 const installBlock = computed(() => resolvePluginInstallBlock(props.plugin))
 const installBlockMessage = computed(() =>
-  installBlock.value ? installBlock.value.message || t(installBlock.value.fallbackKey) : '',
+  installBlock.value
+    ? // 后端兼容性原因先经显示层映射，未命中才原样显示具体原因。
+      (installBlock.value.message &&
+        translateServerMessage(installBlock.value.message, (key, params) => t(key, params ?? {}), locale.value)) ||
+      t(installBlock.value.fallbackKey)
+    : '',
 )
 
 const rating = ref<PluginRating>({
@@ -421,7 +427,11 @@ async function installPlugin(releaseVersion?: string, repoUrl?: string) {
   }
 
   if (sourceUnavailable.value) {
-    $toast.error(sourceOptions.value?.selection_reason || t('plugin.sourceUnavailable'))
+    $toast.error(
+      (sourceOptions.value?.selection_reason &&
+        translateServerMessage(sourceOptions.value.selection_reason, (key, params) => t(key, params ?? {}), locale.value)) ||
+        t('plugin.sourceUnavailable'),
+    )
     return
   }
 
@@ -821,7 +831,7 @@ onUnmounted(() => {
             </dl>
 
             <p v-if="sourceUnavailable" class="plugin-market-detail-source__message--error" role="alert">
-              {{ sourceOptions.selection_reason }}
+              {{ translateServerMessage(sourceOptions.selection_reason, (key, params) => t(key, params ?? {}), locale) }}
             </p>
 
             <VRadioGroup

@@ -2445,6 +2445,8 @@ export default {
     noConfigNeeded: 'This storage type does not require configuration, please configure the directory directly!',
     notConfigured: 'Not Configured',
     local: 'Local',
+    downloads: 'Downloads',
+    library: 'Media Library',
     alipan: 'Aliyun Drive',
     u115: '115 Cloud',
     rclone: 'RClone',
@@ -4785,6 +4787,7 @@ export default {
       },
       submit: 'Submit Subscription',
       selectSeasons: 'Please select seasons to subscribe',
+      noSeasonInfo: 'No season or episode information found for {title}',
     },
     userAddEdit: {
       add: 'Add User',

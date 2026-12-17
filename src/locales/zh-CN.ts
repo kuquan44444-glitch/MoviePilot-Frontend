@@ -2394,6 +2394,8 @@ export default {
     noConfigNeeded: '此存储类型无需配置参数，请直接配置目录！',
     notConfigured: '未配置',
     local: '本地',
+    downloads: '下载',
+    library: '媒体库',
     alipan: '阿里云盘',
     u115: '115网盘',
     rclone: 'RClone',
@@ -4641,6 +4643,7 @@ export default {
       },
       submit: '提交订阅',
       selectSeasons: '请选择订阅季',
+      noSeasonInfo: '{title} 未查询到季集信息',
     },
     userAddEdit: {
       add: '添加用户',

@@ -5,6 +5,7 @@ import type { Plugin, PluginReleaseVersion, PluginReleaseVersionsResponse, Plugi
 import VersionHistory from '@/components/misc/VersionHistory.vue'
 import { useI18n } from 'vue-i18n'
 import { resolvePluginInstallBlock } from '@/composables/usePluginInstallBlock'
+import { translateServerMessage } from '@/utils/serverMessage'
 
 // 多语言
 const { t, locale } = useI18n()
@@ -165,7 +166,16 @@ const releaseSourceAction = computed<ReleaseSourceAction | null>(() => {
 
 const releaseSourceMessage = computed(() => {
   if (releaseSourceAction.value === 'bind') return t('plugin.sourceBindingHint')
-  if (releaseSourceAction.value) return releaseSourceOptions.value?.selection_reason || t('plugin.sourceUnavailable')
+  if (releaseSourceAction.value)
+    return (
+      (releaseSourceOptions.value?.selection_reason &&
+        translateServerMessage(
+          releaseSourceOptions.value.selection_reason,
+          (key, params) => t(key, params ?? {}),
+          locale.value,
+        )) ||
+      t('plugin.sourceUnavailable')
+    )
   return ''
 })
 

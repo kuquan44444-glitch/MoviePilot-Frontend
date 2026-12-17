@@ -6,6 +6,8 @@ import jellyfin from '@images/misc/jellyfin.png'
 import { getLogoUrl, getProxyImageUrl } from '@/utils/imageUtils'
 import { openMediaServerItem } from '@/utils/appDeepLink'
 import { useGlobalSettingsStore } from '@/stores'
+import { registerLocaleChangeListener } from '@/utils/localeSync'
+import { resolveStandaloneLocale } from '@/utils/standaloneLocale'
 
 const props = defineProps({
   /** 媒体库元数据及封面候选，沿用服务端海报顺序。 */
@@ -16,6 +18,12 @@ const props = defineProps({
   height: String,
 })
 const globalSettingsStore = useGlobalSettingsStore()
+// 不依赖 i18n 插件注入（卡片可在独立宿主渲染），语言变化时同步刷新数量文案。
+const locale = ref<string>(resolveStandaloneLocale())
+const unregisterLocaleListener = registerLocaleChangeListener(nextLocale => {
+  locale.value = nextLocale
+})
+onBeforeUnmount(unregisterLocaleListener)
 
 // canvas
 const canvasRef = ref<HTMLCanvasElement>()
@@ -61,8 +69,11 @@ const countLabel = computed(() => {
  * @param count 媒体库内媒体数量
  */
 function formatLibraryCount(count: number) {
-  if (count >= 10000) return `${(count / 10000).toFixed(1).replace(/\.0$/, '')}万`
-  return `${count}`
+  // 紧凑记法随界面语言：中文 1.2万、英文 12K、越南语 12 N。
+  return new Intl.NumberFormat(locale.value, {
+    notation: count >= 10000 ? 'compact' : 'standard',
+    maximumFractionDigits: 1,
+  }).format(count)
 }
 
 /**

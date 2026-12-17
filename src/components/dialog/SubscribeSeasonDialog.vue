@@ -741,7 +741,11 @@ onBeforeUnmount(() => {
             </VListItem>
           </VList>
         </div>
-        <NoDataFound v-else errorTitle="出错啦！" :errorDescription="`${props.media?.title} 未查询到季集信息`" />
+        <NoDataFound
+          v-else
+          :error-title="t('error.title')"
+          :error-description="t('dialog.subscribeSeason.noSeasonInfo', { title: props.media?.title ?? '' })"
+        />
       </VCardText>
       <VCardActions class="justify-center py-3">
         <VBtn

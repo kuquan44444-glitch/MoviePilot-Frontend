@@ -1,12 +1,33 @@
 import { parsePasskeyRequest, passkeyCallback } from './protocol'
 import { NativePasskeySession } from './session'
-import { standaloneText } from '@/utils/standaloneLocale'
+import { resolveStandaloneLocale, standaloneText } from '@/utils/standaloneLocale'
 
 /** 专用页面清除挑战 URL 后才启动交互，不导入主 App、Router、Pinia 或认证 API。 */
 function initialize(): void {
   const originalURL = location.href
   history.replaceState(null, '', location.pathname)
   const message = document.querySelector<HTMLElement>('#message')!
+  // 静态 HTML 只提供简体兜底，标题与无障碍文案在此按当前语言替换。
+  const pageTitle = standaloneText({
+    'zh-CN': '通行密钥登录',
+    'zh-TW': '通行金鑰登入',
+    'en-US': 'Passkey sign-in',
+    'vi-VN': 'Đăng nhập bằng passkey',
+  })
+  document.title = pageTitle
+  document.documentElement.lang = resolveStandaloneLocale()
+  const heading = document.querySelector<HTMLElement>('h1')
+  if (heading) heading.textContent = pageTitle
+  document.querySelector('svg')?.setAttribute(
+    'aria-label',
+    standaloneText({ 'zh-CN': '通行密钥', 'zh-TW': '通行金鑰', 'en-US': 'Passkey', 'vi-VN': 'Passkey' }),
+  )
+  message.textContent = standaloneText({
+    'zh-CN': '正在请求通行密钥。',
+    'zh-TW': '正在請求通行金鑰。',
+    'en-US': 'Requesting a passkey.',
+    'vi-VN': 'Đang yêu cầu passkey.',
+  })
   try {
     if (window.top !== window) throw new Error('invalid')
     const request = parsePasskeyRequest(originalURL)

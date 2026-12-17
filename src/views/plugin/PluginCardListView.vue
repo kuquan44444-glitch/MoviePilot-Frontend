@@ -37,13 +37,14 @@ import { useKeepAliveRefresh, type KeepAliveRefreshContext } from '@/composables
 import { openSharedDialog } from '@/composables/useSharedDialog'
 import { usePluginRuntimeStore, usePluginSidebarNavStore, useUserStore } from '@/stores'
 import { resolvePluginInstallBlock } from '@/composables/usePluginInstallBlock'
+import { translateServerMessage } from '@/utils/serverMessage'
 import { buildUserPermissionContext, hasPermission } from '@/utils/permission'
 import type { NativePanelSource } from '@/native/registry'
 import { nativePanelId } from '@/native/panel'
 import { nativeChromeActive } from '@/native/layout'
 
 // 国际化
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const route = useRoute()
 const userStore = useUserStore()
@@ -1062,7 +1063,11 @@ async function installPlugin(
       }
     } else if (['unavailable', 'incomplete'].includes(sourceOptions.selection_status)) {
       releaseInstallReservation()
-      $toast.error(sourceOptions.selection_reason || t('plugin.sourceUnavailable'))
+      $toast.error(
+        (sourceOptions.selection_reason &&
+          translateServerMessage(sourceOptions.selection_reason, (key, params) => t(key, params ?? {}), locale.value)) ||
+          t('plugin.sourceUnavailable'),
+      )
       return
     }
   } catch (error) {

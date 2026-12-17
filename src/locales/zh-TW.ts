@@ -2394,6 +2394,8 @@ export default {
     noConfigNeeded: '此存儲類型無需配置參數，請直接配置目錄！',
     notConfigured: '未配置',
     local: '本地',
+    downloads: '下載',
+    library: '媒體庫',
     alipan: '阿里雲盤',
     u115: '115網盤',
     rclone: 'RClone',
@@ -4643,6 +4645,7 @@ export default {
       },
       submit: '提交訂閱',
       selectSeasons: '請選擇訂閱季',
+      noSeasonInfo: '{title} 未查詢到季集信息',
     },
     userAddEdit: {
       add: '添加用戶',
