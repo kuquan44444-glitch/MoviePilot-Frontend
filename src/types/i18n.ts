@@ -4,7 +4,7 @@ export interface LocaleInfo {
   flag?: string
 }
 
-export const SUPPORTED_LOCALES: Record<string, LocaleInfo> = {
+export const SUPPORTED_LOCALES = {
   'zh-CN': {
     name: 'zh-CN',
     title: '简体中文',
@@ -25,6 +25,6 @@ export const SUPPORTED_LOCALES: Record<string, LocaleInfo> = {
     title: 'Tiếng Việt',
     flag: '🇻🇳',
   },
-}
+} satisfies Record<string, LocaleInfo>
 
 export type SupportedLocale = keyof typeof SUPPORTED_LOCALES

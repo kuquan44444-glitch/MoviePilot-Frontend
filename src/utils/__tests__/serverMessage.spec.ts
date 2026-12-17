@@ -10,6 +10,9 @@ describe('translateServerMessage', () => {
     expect(translateServerMessage('认证失败', translate, 'vi-VN')).toBe('Xác thực thất bại')
     expect(translateServerMessage('订阅不存在', translate, 'vi-VN')).toBe('Đăng ký theo dõi không tồn tại')
     expect(translateServerMessage('删除成功', translate, 'vi-VN')).toBe('Đã xóa thành công')
+    expect(translateServerMessage('下载完成', translate, 'vi-VN')).toBe('Tải xuống hoàn tất')
+    expect(translateServerMessage('保存成功', translate, 'vi-VN')).toBe('Đã lưu thành công')
+    expect(translateServerMessage('插件ID不存在', translate, 'vi-VN')).toBe('ID plugin không tồn tại')
   })
 
   it('带参数消息保留参数并递归映射内层原因', async () => {

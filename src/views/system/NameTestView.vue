@@ -70,7 +70,6 @@ const MEDIA_SOURCE_LABELS: Record<string, string> = {
   anilist: 'AniList',
   bangumi: 'Bangumi',
   douban: 'Douban',
-  doubanmusic: '豆瓣音乐',
   musicbrainz: 'MusicBrainz',
   theaudiodb: 'TheAudioDB',
   themoviedb: 'TheMovieDb',
@@ -94,6 +93,12 @@ const emit = defineEmits<{ close: [] }>()
 
 // 国际化
 const { t } = useI18n()
+
+/** 数据源展示名：品牌名保留原文，豆瓣音乐走语言包。 */
+function mediaSourceLabel(sourceKey: string): string {
+  if (sourceKey === 'doubanmusic') return t('setting.cache.recognitionSource.doubanmusic')
+  return MEDIA_SOURCE_LABELS[sourceKey] || sourceKey
+}
 const globalSettingsStore = useGlobalSettingsStore()
 const { mediaSourceItems: getMediaSourceItems } = useMediaSources()
 const mediaSourceItems = getMediaSourceItems()
@@ -229,7 +234,7 @@ function getMediaIdentity(media?: MediaInfo): MediaIdentity | undefined {
   return {
     id: identity.mediaId,
     link: getMediaOfficialLink(media, identity.source, identity.mediaId),
-    source: MEDIA_SOURCE_LABELS[identity.source] || identity.source,
+    source: mediaSourceLabel(identity.source),
     sourceKey: identity.source,
   }
 }
@@ -244,7 +249,7 @@ const recognizedMediaSource = computed<MediaSourceDisplay>(() => {
     iconColor: iconInfo?.color,
     image: MEDIA_SOURCE_LOGOS[sourceKey],
     key: sourceKey,
-    label: mediaIdentity.value?.source || MEDIA_SOURCE_LABELS[sourceKey] || sourceKey,
+    label: mediaIdentity.value?.source || mediaSourceLabel(sourceKey),
   }
 })
 

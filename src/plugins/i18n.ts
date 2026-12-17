@@ -1,7 +1,7 @@
 import { createI18n } from 'vue-i18n'
-import { nextTick } from 'vue'
 import { SUPPORTED_LOCALES, SupportedLocale } from '@/types/i18n'
 import { notifyLocaleChange } from '@/utils/localeSync'
+import { applyPwaManifestLocale } from '@/utils/pwaManifest'
 
 // 导入语言文件
 import zhCN from '@/locales/zh-CN'
@@ -24,6 +24,9 @@ const i18n = createI18n({
   silentTranslationWarn: true,
   silentFallbackWarn: true,
 })
+
+// 首屏即把 manifest 与站点描述切到初始语言，避免安装提示仍是默认中文。
+if (typeof document !== 'undefined') applyPwaManifestLocale(i18n.global.locale.value)
 
 /**
  * 获取浏览器语言设置
@@ -61,7 +64,7 @@ export function getBrowserLocale(): SupportedLocale | null {
  */
 export async function setI18nLanguage(locale: SupportedLocale) {
   // 更新 i18n 实例语言
-  i18n.global.locale.value = locale as any as any
+  i18n.global.locale.value = locale
 
   // 保存到本地存储
   localStorage.setItem('MP_LOCALE', locale)
@@ -71,6 +74,9 @@ export async function setI18nLanguage(locale: SupportedLocale) {
 
   // 同步 Vuetify 等独立显示库的 locale（日期选择器月份/星期等）。
   notifyLocaleChange(locale)
+
+  // PWA manifest 与站点描述跟随界面语言。
+  applyPwaManifestLocale(locale)
 }
 
 /**

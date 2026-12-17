@@ -1010,7 +1010,10 @@ async function installPlugin(
   // 安装/更新前的统一兜底判据：运行时不兼容优先于主程序版本不兼容，与卡片和弹窗保持一致
   const installBlock = resolvePluginInstallBlock(item)
   if (!releaseVersion && installBlock) {
-    $toast.error(installBlock.message || t(installBlock.fallbackKey))
+    $toast.error(
+      translateServerMessage(installBlock.message || '', (key, params) => t(key, params ?? {}), locale.value) ||
+        t(installBlock.fallbackKey),
+    )
     return
   }
 
@@ -1065,7 +1068,11 @@ async function installPlugin(
       releaseInstallReservation()
       $toast.error(
         (sourceOptions.selection_reason &&
-          translateServerMessage(sourceOptions.selection_reason, (key, params) => t(key, params ?? {}), locale.value)) ||
+          translateServerMessage(
+            sourceOptions.selection_reason,
+            (key, params) => t(key, params ?? {}),
+            locale.value,
+          )) ||
           t('plugin.sourceUnavailable'),
       )
       return

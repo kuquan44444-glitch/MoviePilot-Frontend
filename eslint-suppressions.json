@@ -252,14 +252,6 @@
       "count": 1
     }
   },
-  "src/plugins/i18n.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "src/plugins/stateRestore.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1

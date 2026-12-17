@@ -30,6 +30,33 @@
 
     <!-- 基础信息 -->
     <meta name="description" content="MoviePilot - 智能影视媒体库管理工具" />
+    <script>
+      // 首屏前按已保存/浏览器语言设置 html lang 与站点描述，避免非中文用户先看到中文元信息。
+      ;(function () {
+        var stored = null
+        try {
+          stored = localStorage.getItem('MP_LOCALE')
+        } catch (e) {}
+        var lang = (stored || navigator.language || 'zh-CN').toLowerCase()
+        var descriptions = {
+          'zh-CN': 'MoviePilot - 智能影视媒体库管理工具',
+          'zh-TW': 'MoviePilot - 智慧影視媒體庫管理工具',
+          'en-US': 'MoviePilot - Smart media library manager',
+          'vi-VN': 'MoviePilot - Công cụ quản lý thư viện media thông minh',
+        }
+        var locale = 'zh-CN'
+        if (lang.indexOf('vi') === 0) locale = 'vi-VN'
+        else if (lang.indexOf('en') === 0) locale = 'en-US'
+        else if (
+          lang.indexOf('zh') === 0 &&
+          (lang.indexOf('tw') > -1 || lang.indexOf('hk') > -1 || lang.indexOf('hant') > -1)
+        )
+          locale = 'zh-TW'
+        document.documentElement.lang = locale
+        var meta = document.querySelector('meta[name="description"]')
+        if (meta) meta.setAttribute('content', descriptions[locale])
+      })()
+    </script>
     <meta name="author" content="MoviePilot" />
     <meta name="keywords" content="MoviePilot,影视,媒体库,管理" />
 
@@ -866,6 +893,16 @@
 
       document.addEventListener('DOMContentLoaded', () => {
         applyLaunchThemeChrome()
+        // 加载提示的无障碍标签跟随首屏语言。
+        var loadingLabels = {
+          'zh-CN': '正在加载 MoviePilot',
+          'zh-TW': '正在載入 MoviePilot',
+          'en-US': 'Loading MoviePilot',
+          'vi-VN': 'Đang tải MoviePilot',
+        }
+        var loadingBg = document.getElementById('loading-bg')
+        if (loadingBg)
+          loadingBg.setAttribute('aria-label', loadingLabels[document.documentElement.lang] || loadingLabels['zh-CN'])
       })
 
       document.addEventListener('visibilitychange', () => {

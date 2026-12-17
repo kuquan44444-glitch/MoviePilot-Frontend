@@ -96,6 +96,19 @@ const exactServerMessages: Record<string, string> = {
   '本地CookieCloud服务器未启用': 'serverMessage.cookieCloudNotEnabled',
   'CookieCloud认证失败': 'serverMessage.cookieCloudAuthFailed',
   '添加订阅失败：未识别到媒体信息': 'serverMessage.addSubscribeMediaUnrecognized',
+  '下载完成': 'serverMessage.downloadCompleted',
+  '整理完成': 'serverMessage.organizeCompleted',
+  '保存成功': 'serverMessage.savedSuccessfully',
+  '操作成功': 'serverMessage.operationSucceeded',
+  '更新成功': 'serverMessage.updatedSuccessfully',
+  '安装成功': 'serverMessage.installedSuccessfully',
+  '登录失败': 'serverMessage.loginFailed',
+  '未登录': 'serverMessage.notLoggedIn',
+  '权限不足': 'serverMessage.insufficientPermission',
+  '请求失败': 'serverMessage.requestFailed',
+  '下载失败': 'serverMessage.downloadFailed',
+  '整理失败': 'serverMessage.organizeFailed',
+  '插件ID不存在': 'serverMessage.pluginIdMissing',
 }
 
 /** 带动态参数的服务器消息模式，捕获组作为 {value} 注入译文。 */

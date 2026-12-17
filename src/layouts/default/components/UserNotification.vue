@@ -14,6 +14,7 @@ import type { NativePanelEntry, NativePanelSource } from '@/native/registry'
 import { nativeChromeActive } from '@/native/layout'
 import { useGlobalOfflineStatus } from '@/composables/useOfflineStatus'
 import { appActivityLifecycle } from '@/utils/appActivityLifecycle'
+import { translateServerMessage } from '@/utils/serverMessage'
 
 type NotificationDisplayItem =
   | { kind: 'section'; key: string; title: string; count: number }
@@ -25,7 +26,7 @@ const emit = defineEmits<{
   'update:unread': [unread: boolean]
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { useDelayedSSE } = useBackground()
 const $toast = useToast()
 const createConfirm = useConfirm()
@@ -211,6 +212,30 @@ function compactNotifications(items: SystemNotification[]) {
   return compactedItems
 }
 
+/** 后端通知标题/正文/类型在显示层过一遍服务器文案映射，未命中的原文保留。 */
+function displayServerText(value: string | undefined): string {
+  return value ? translateServerMessage(value, (key, params) => t(key, params ?? {}), locale.value) : ''
+}
+
+const notificationTypeLabelKeys: Record<string, string> = {
+  资源下载: 'notificationSwitch.resourceDownload',
+  整理入库: 'notificationSwitch.organize',
+  订阅: 'notificationSwitch.subscribe',
+  站点: 'notificationSwitch.site',
+  媒体服务器: 'notificationSwitch.mediaServer',
+  手动处理: 'notificationSwitch.manual',
+  插件: 'notificationSwitch.plugin',
+  智能体: 'notificationSwitch.agent',
+  其它: 'notificationSwitch.other',
+}
+
+/** 通知类型是后端中文枚举，界面显示当前语言名称，未知类型保留原文。 */
+function displayNotificationType(item: SystemNotification): string {
+  if (!item.mtype) return ''
+  const key = notificationTypeLabelKeys[item.mtype]
+  return key ? t(key) : displayServerText(item.mtype)
+}
+
 /** 规范化通知展示字段，并补齐默认标题、类型和已读状态。 */
 function normalizeNotification(item: SystemNotification, read = true): SystemNotification {
   return {
@@ -365,7 +390,7 @@ async function clearNotifications(scope: NotificationClearScope) {
         ? (error as { response?: { data?: { message?: string } }; message?: string }).response?.data?.message ||
           (error as { message?: string }).message
         : undefined
-    $toast.error(errorMessage || t('notification.clearFailed'))
+    $toast.error(displayServerText(errorMessage) || t('notification.clearFailed'))
   } finally {
     clearing.value = false
     loading.value = false
@@ -653,17 +678,21 @@ async function loadMoreNativeNotifications() {
 function nativeNotificationEntry(item: SystemNotification): NativePanelEntry {
   return {
     id: nativePanelId('message', getNotificationKey(item)),
-    title: item.title || t('notification.center'),
+    title: displayServerText(item.title) || t('notification.center'),
     subtitle: [
       item.read === false ? '●' : '',
       formatDateDifference(getNotificationTime(item)),
-      isNotificationExpanded(item) ? item.text : String(item.text || '').slice(0, 100),
+      isNotificationExpanded(item)
+        ? displayServerText(item.text)
+        : displayServerText(String(item.text || '').slice(0, 100)),
     ]
       .filter(Boolean)
       .join(' · '),
     body: [
       [item.read === false ? '●' : '', formatDateDifference(getNotificationTime(item))].filter(Boolean).join(' '),
-      isNotificationExpanded(item) ? item.text : String(item.text || '').slice(0, 100),
+      isNotificationExpanded(item)
+        ? displayServerText(item.text)
+        : displayServerText(String(item.text || '').slice(0, 100)),
     ]
       .filter(Boolean)
       .join('\n'),
@@ -928,7 +957,7 @@ function notificationNativePanel(): NativePanelSource {
 
                   <div class="notification-content">
                     <div class="notification-title-row">
-                      <span class="notification-title">{{ item.notification.title }}</span>
+                      <span class="notification-title">{{ displayServerText(item.notification.title) }}</span>
                       <span v-if="item.notification.read === false" class="notification-unread-dot" />
                     </div>
                     <div
@@ -936,11 +965,11 @@ function notificationNativePanel(): NativePanelSource {
                       class="notification-text"
                       :class="{ 'notification-text--expanded': isNotificationExpanded(item.notification) }"
                     >
-                      {{ item.notification.text }}
+                      {{ displayServerText(item.notification.text) }}
                     </div>
                     <div class="notification-meta">
                       <span v-if="item.notification.mtype" class="notification-type">{{
-                        item.notification.mtype
+                        displayNotificationType(item.notification)
                       }}</span>
                       <span>{{ formatDateDifference(getNotificationTime(item.notification)) }}</span>
                     </div>

@@ -5,7 +5,8 @@ import { useDisplay } from 'vuetify'
 import { useI18n } from 'vue-i18n'
 import { formatDateDifference } from '@core/utils/formatters'
 import api from '@/api'
-import { getApiBusinessErrorMessage } from '@/api/client'
+import { getApiBusinessErrorMessage, getApiErrorMessage } from '@/api/client'
+import { translateServerMessage } from '@/utils/serverMessage'
 import type { PassKey } from '@/api/types'
 import { isAxiosError } from 'axios'
 
@@ -212,7 +213,15 @@ async function registerPassKey() {
     } else if (error instanceof Error && error.message.includes('start failed')) {
       $toast.error(t('login.passkeyLoginStartFailed'))
     } else if (isAxiosError(error) && error.response) {
-      $toast.error(error.response.data?.message || error.response.data?.detail || t('profile.passkeyRegisterFailed'))
+      $toast.error(
+        getApiErrorMessage(error) ||
+          translateServerMessage(
+            error.response.data?.message || error.response.data?.detail || '',
+            (key, params) => t(key, params ?? {}),
+            locale.value,
+          ) ||
+          t('profile.passkeyRegisterFailed'),
+      )
     } else {
       $toast.error(error instanceof Error ? error.message : t('profile.passkeyRegisterFailed'))
     }

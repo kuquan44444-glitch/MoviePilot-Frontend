@@ -17,6 +17,7 @@ import { openSharedDialog } from '@/composables/useSharedDialog'
 import { useConfirm } from '@/composables/useConfirm'
 import { resolvePluginInstallBlock } from '@/composables/usePluginInstallBlock'
 import { usePluginRuntimeStore } from '@/stores/pluginRuntime'
+import { translateServerMessage } from '@/utils/serverMessage'
 
 const PluginMarketDetailDialog = defineAsyncComponent(() => import('@/components/dialog/PluginMarketDetailDialog.vue'))
 const PluginVersionHistoryDialog = defineAsyncComponent(
@@ -41,7 +42,7 @@ const pluginRuntimeStore = usePluginRuntimeStore()
 const emit = defineEmits(['install'])
 
 // 多语言
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // 提示框
 const $toast = useToast()
@@ -210,7 +211,10 @@ function showUpdateHistory() {
 async function installPlugin(releaseVersion?: string, repoUrl?: string) {
   const installBlock = resolvePluginInstallBlock(props.plugin)
   if (!releaseVersion && installBlock) {
-    $toast.error(installBlock.message || t(installBlock.fallbackKey))
+    $toast.error(
+      translateServerMessage(installBlock.message || '', (key, params) => t(key, params ?? {}), locale.value) ||
+        t(installBlock.fallbackKey),
+    )
     return
   }
 

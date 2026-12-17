@@ -1,0 +1,125 @@
+{
+  "name": "MoviePilot",
+  "short_name": "MoviePilot",
+  "description": "MoviePilot - Công cụ quản lý thư viện media thông minh",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "lang": "vi-VN",
+  "dir": "ltr",
+  "categories": ["entertainment", "multimedia", "utilities"],
+  "icons": [
+    {
+      "src": "./android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./android-chrome-192x192_maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./android-chrome-512x512_maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./pwa-1024x1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-1024x1024_maskable.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "theme_color": "#0E1116",
+  "background_color": "#0E1116",
+  "edge_side_panel": {
+    "preferred_width": 320
+  },
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "handle_links": "preferred",
+  "id": "moviepilot-app",
+  "shortcuts": [
+    {
+      "name": "Đề xuất",
+      "short_name": "Đề xuất",
+      "description": "Xem nội dung đề xuất",
+      "url": "./recommend",
+      "icons": [
+        {
+          "src": "./sparkles-icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Khám phá",
+      "short_name": "Khám phá",
+      "description": "Khám phá nội dung mới",
+      "url": "./discover",
+      "icons": [
+        {
+          "src": "./clock-icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Thêm",
+      "short_name": "Thêm",
+      "description": "Thêm tính năng",
+      "url": "./apps",
+      "icons": [
+        {
+          "src": "./cog-icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Giao diện chính MoviePilot"
+    },
+    {
+      "src": "./android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "MoviePilot trên điện thoại"
+    }
+  ],
+  "protocol_handlers": [
+    {
+      "protocol": "web+moviepilot",
+      "url": "./?handler=%s"
+    }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": []
+}

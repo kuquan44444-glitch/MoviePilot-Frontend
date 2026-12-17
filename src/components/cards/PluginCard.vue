@@ -26,6 +26,7 @@ import {
 import { usePluginSidebarNavStore } from '@/stores/pluginSidebarNav'
 import { useGlobalSettingsStore, usePluginRuntimeStore } from '@/stores'
 import { reloadPluginRuntime } from '@/api/pluginCapabilities'
+import { translateServerMessage } from '@/utils/serverMessage'
 
 // 插件日志面板只有点击“查看日志”时才需要，延后加载可减轻插件列表首屏。
 const PluginConfigDialog = defineAsyncComponent(() => import('../dialog/PluginConfigDialog.vue'))
@@ -78,7 +79,7 @@ const emit = defineEmits<{
 }>()
 
 // 多语言
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const hasCardRating = computed(() => (props.plugin?.rating_count || 0) > 0)
 const sourceBindingRequired = computed(() => props.plugin?.source_binding_status === 'binding_required')
@@ -461,7 +462,10 @@ async function resetPlugin() {
 // 更新插件
 async function updatePlugin(releaseVersion?: string, repoUrl?: string) {
   if (!releaseVersion && installBlock.value) {
-    $toast.error(installBlock.value.message || t(installBlock.value.fallbackKey))
+    $toast.error(
+      translateServerMessage(installBlock.value.message || '', (key, params) => t(key, params ?? {}), locale.value) ||
+        t(installBlock.value.fallbackKey),
+    )
     return
   }
 
