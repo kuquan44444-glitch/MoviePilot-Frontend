@@ -165,7 +165,7 @@ onMounted(() => {
                   <VIcon :icon="getRankIcon(2)" size="24" />
                 </div>
                 <div class="text-h6 font-weight-bold" :style="{ color: getPodiumTextColor() }">
-                  {{ rankedStatistics[1].share_user || '未知' }}
+                  {{ rankedStatistics[1].share_user || t('common.unknown') }}
                 </div>
                 <div class="d-flex align-center justify-center gap-2 mt-1">
                   <div class="d-flex align-center podium-stat" :style="getPodiumStatStyle()">
@@ -189,7 +189,7 @@ onMounted(() => {
                   <VIcon :icon="getRankIcon(1)" size="32" />
                 </div>
                 <div class="text-h5 font-weight-bold" :style="{ color: getPodiumTextColor() }">
-                  {{ rankedStatistics[0].share_user || '未知' }}
+                  {{ rankedStatistics[0].share_user || t('common.unknown') }}
                 </div>
                 <div class="d-flex align-center justify-center gap-3 mt-1">
                   <div class="d-flex align-center podium-stat" :style="getPodiumStatStyle()">
@@ -213,7 +213,7 @@ onMounted(() => {
                   <VIcon :icon="getRankIcon(3)" size="24" />
                 </div>
                 <div class="text-h6 font-weight-bold" :style="{ color: getPodiumTextColor() }">
-                  {{ rankedStatistics[2].share_user || '未知' }}
+                  {{ rankedStatistics[2].share_user || t('common.unknown') }}
                 </div>
                 <div class="d-flex align-center justify-center gap-2 mt-1">
                   <div class="d-flex align-center podium-stat" :style="getPodiumStatStyle()">
@@ -240,7 +240,7 @@ onMounted(() => {
                   <VIcon :icon="getRankIcon(1)" size="32" />
                 </div>
                 <div class="text-h5 font-weight-bold" :style="{ color: getPodiumTextColor() }">
-                  {{ rankedStatistics[0].share_user || '未知' }}
+                  {{ rankedStatistics[0].share_user || t('common.unknown') }}
                 </div>
                 <div class="d-flex align-center justify-center gap-3 mt-1">
                   <div class="d-flex align-center podium-stat" :style="getPodiumStatStyle()">
@@ -262,7 +262,7 @@ onMounted(() => {
                   <VIcon :icon="getRankIcon(2)" size="24" />
                 </div>
                 <div class="text-h6 font-weight-bold" :style="{ color: getPodiumTextColor() }">
-                  {{ rankedStatistics[1].share_user || '未知' }}
+                  {{ rankedStatistics[1].share_user || t('common.unknown') }}
                 </div>
                 <div class="d-flex align-center justify-center gap-2 mt-1">
                   <div class="d-flex align-center podium-stat" :style="getPodiumStatStyle()">
@@ -284,7 +284,7 @@ onMounted(() => {
                   <VIcon :icon="getRankIcon(3)" size="24" />
                 </div>
                 <div class="text-h6 font-weight-bold" :style="{ color: getPodiumTextColor() }">
-                  {{ rankedStatistics[2].share_user || '未知' }}
+                  {{ rankedStatistics[2].share_user || t('common.unknown') }}
                 </div>
                 <div class="d-flex align-center justify-center gap-2 mt-1">
                   <div class="d-flex align-center podium-stat" :style="getPodiumStatStyle()">
@@ -312,7 +312,7 @@ onMounted(() => {
               class="mb-2 rounded-lg"
             >
               <VListItemTitle class="font-weight-bold text-h6 mb-1">
-                {{ item.share_user || '未知' }}
+                {{ item.share_user || t('common.unknown') }}
               </VListItemTitle>
 
               <VListItemSubtitle class="d-flex align-center gap-3 mt-1">

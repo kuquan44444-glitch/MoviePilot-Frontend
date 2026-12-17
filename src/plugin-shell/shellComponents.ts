@@ -2,6 +2,7 @@ import { defineComponent, h, onMounted, onUnmounted, ref, resolveComponent, type
 import { VBtn } from 'vuetify/components/VBtn'
 import { VIcon } from 'vuetify/components/VIcon'
 import { VTextField } from 'vuetify/components/VTextField'
+import { standaloneText } from '@/utils/standaloneLocale'
 
 /**
  * 极简运行时弹窗关闭按钮（免除主站 vue-i18n 依赖，完整兼容插件 `<VDialogCloseBtn>` / `<DialogCloseBtn>`）。
@@ -26,7 +27,7 @@ export const ShellDialogCloseBtn = defineComponent({
           'variant': 'text',
           'size': 'small',
           'data-native-dialog-close': '',
-          'aria-label': '关闭',
+          'aria-label': standaloneText({ 'zh-CN': '关闭', 'zh-TW': '關閉', 'en-US': 'Close', 'vi-VN': 'Đóng' }),
           'class': props.innerClass ? props.innerClass : 'mp-shell-dialog-close-btn absolute right-3 top-3 z-10',
           onClick,
         },
@@ -99,7 +100,12 @@ export const ShellScrollToTopBtn = defineComponent({
               'size': 'small',
               'variant': 'tonal',
               'color': 'primary',
-              'aria-label': '回到顶部',
+              'aria-label': standaloneText({
+                'zh-CN': '回到顶部',
+                'zh-TW': '回到頂部',
+                'en-US': 'Back to top',
+                'vi-VN': 'Về đầu trang',
+              }),
               'style': { position: 'fixed', right: '16px', bottom: 'calc(20px + var(--mp-safe-bottom))', zIndex: 100 },
               onClick: scrollToTop,
             },

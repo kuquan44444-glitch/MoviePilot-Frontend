@@ -115,7 +115,14 @@ async function searchMedias() {
         album_type: item.album_type,
         secondary_types: item.secondary_types,
         title: item.year ? `${item.title}（${item.year}）` : item.title || '',
-        label: item.type === '音乐' ? musicLabels.join(' · ') || item.type : item.type || '',
+        label:
+          item.type === '音乐'
+            ? musicLabels.join(' · ') || t('mediaType.music')
+            : item.type === '电影'
+              ? t('mediaType.movie')
+              : item.type === '电视剧'
+                ? t('mediaType.tv')
+                : item.type || '',
         overview: item.type === '音乐' ? [item.artist, musicAlbum].filter(Boolean).join(' · ') : item.overview || '',
       })
     }

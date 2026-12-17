@@ -110,7 +110,7 @@ function nativeHistoryMenu(item: DownloadHistory): NativeCardMenuBinding {
     title: getHistoryTitle(item),
     items: () => [
       nativeCardAction('classify', {
-        title: '识别与资源归类',
+        title: t('uiText.classifyTitle'),
         icon: 'mdi-folder-move-outline',
         visible: Boolean(item.download_hash),
         invoke: () => {
@@ -216,7 +216,7 @@ function nativeHistoryMenu(item: DownloadHistory): NativeCardMenuBinding {
                         <VList>
                           <VListItem v-if="item.download_hash" @click="classifyTask = item">
                             <template #prepend><VIcon icon="mdi-folder-move-outline" /></template>
-                            <VListItemTitle>识别与资源归类</VListItemTitle>
+                            <VListItemTitle>{{ t('uiText.classifyTitle') }}</VListItemTitle>
                           </VListItem>
                           <VListItem base-color="error" @click="deleteHistory(item)">
                             <template #prepend>

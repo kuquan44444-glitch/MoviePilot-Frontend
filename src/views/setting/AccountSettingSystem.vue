@@ -1296,9 +1296,11 @@ function createRandomString() {
 
 /** 根据原下载器类型创建待保存项，沿用页面的名称去重和默认设置。 */
 function addDownloader(downloader: string) {
-  let name = `下载器${downloaders.value.length + 1}`
+  let sequence = downloaders.value.length + 1
+  let name = t('uiText.defaultDownloaderName', { count: sequence })
   while (downloaders.value.some(item => item.name === name)) {
-    name = `下载器${parseInt(name.split('下载器')[1]) + 1}`
+    sequence += 1
+    name = t('uiText.defaultDownloaderName', { count: sequence })
   }
   downloaders.value.push({
     name: name,
@@ -1323,9 +1325,11 @@ function onDownloaderChange(downloader: DownloaderConf, name: string) {
 
 /** 根据原媒体服务器类型创建待保存项，沿用页面的名称去重和默认设置。 */
 function addMediaServer(mediaserver: string) {
-  let name = `服务器${mediaServers.value.length + 1}`
+  let sequence = mediaServers.value.length + 1
+  let name = t('uiText.defaultServerName', { count: sequence })
   while (mediaServers.value.some(item => item.name === name)) {
-    name = `服务器${parseInt(name.split('服务器')[1]) + 1}`
+    sequence += 1
+    name = t('uiText.defaultServerName', { count: sequence })
   }
   mediaServers.value.push({
     name: name,

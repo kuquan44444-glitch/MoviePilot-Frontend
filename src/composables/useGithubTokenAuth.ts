@@ -34,6 +34,7 @@ interface GithubDeviceAuthPollResult {
 
 /** 统一管理设置页和初始化页共用的 GitHub Token 授权生命周期。 */
 export function useGithubTokenAuth(mode: GithubTokenAuthMode) {
+  const { t } = useI18n()
   const status = ref<GithubTokenStatus | null>(null)
   const session = ref<GithubDeviceAuthSession | null>(null)
   const loading = ref(false)
@@ -49,7 +50,11 @@ export function useGithubTokenAuth(mode: GithubTokenAuthMode) {
 
   /** 解析 API 错误并保留本地化业务消息。 */
   function resolveErrorMessage(reason: unknown): string {
-    return getApiBusinessErrorMessage(reason) || (reason instanceof Error ? reason.message : '') || 'GitHub 授权失败'
+    return (
+      getApiBusinessErrorMessage(reason) ||
+      (reason instanceof Error ? reason.message : '') ||
+      t('uiText.githubAuthFailed')
+    )
   }
 
   /** 清理下一次自动轮询，避免关闭弹窗后仍继续请求。 */

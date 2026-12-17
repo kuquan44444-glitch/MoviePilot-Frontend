@@ -20,6 +20,8 @@ const props = defineProps({
   },
 })
 
+const { t } = useI18n()
+
 // 定义触发的自定义事件
 const emit = defineEmits(['update:modelValue', 'close', 'download', 'detail'])
 
@@ -53,7 +55,7 @@ function handleDetail(item: Context) {
   <VDialog v-if="visible" v-model="visible" max-width="25rem" location="center">
     <VCard>
       <VCardTitle class="py-3 d-flex align-center">
-        <span>其他来源</span>
+        <span>{{ t('uiText.otherSources') }}</span>
         <VSpacer />
         <VBtn
           data-native-dialog-close

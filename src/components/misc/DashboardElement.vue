@@ -8,6 +8,8 @@ import { isNullOrEmptyObject } from '@/@core/utils'
 import { loadRemoteComponent } from '@/utils/federationLoader'
 import RemoteComponentError from './RemoteComponentError.vue'
 
+const { t } = useI18n()
+
 type DashboardComponentLoader = () => Promise<any>
 
 const DashboardSkeleton = {
@@ -295,7 +297,7 @@ onUnmounted(() => {
     </template>
     <!-- 未知模式或错误 -->
     <VCard v-else>
-      <VCardText>无法渲染插件仪表盘部件: 未知渲染模式或配置错误</VCardText>
+      <VCardText>{{ t('uiText.dashboardWidgetRenderFailed') }}</VCardText>
     </VCard>
   </template>
 </template>

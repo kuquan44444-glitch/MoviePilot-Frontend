@@ -2270,7 +2270,7 @@ async function handleDropToFolder(event: DragEvent, folderName: string) {
 
     // 检查插件是否已在此文件夹中
     if (targetPlugins.includes(pluginId)) {
-      $toast.warning('插件已在此文件夹中')
+      $toast.warning(t('uiText.pluginAlreadyInFolder'))
       return
     }
 
@@ -2321,14 +2321,14 @@ async function handleDropToFolder(event: DragEvent, folderName: string) {
     // 更新混合排序列表
     updateMixedSortList()
 
-    $toast.success(`插件已移动到文件夹 "${folderName}"`)
+    $toast.success(t('uiText.pluginMovedToFolder', { folder: folderName }))
   } catch (error) {
     console.error(error)
     await reloadPluginFoldersAfterFailure(snapshot)
     isDraggingSortMode.value = false
     currentDraggedPluginId.value = ''
     updateMixedSortList()
-    $toast.error('操作失败')
+    $toast.error(t('plugin.operationFailed'))
   }
 }
 

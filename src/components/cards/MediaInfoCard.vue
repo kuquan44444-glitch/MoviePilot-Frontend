@@ -260,7 +260,7 @@ watch(musicCover, () => {
               class="me-1 mb-1"
               @click="openMusicDetail"
             >
-              详情
+              {{ t('common.details') }}
             </VChip>
             <!-- 二级分类 -->
             <VChip v-if="!isMusic && context?.media_info?.category" variant="tonal" color="info" class="me-1 mb-1">
@@ -300,11 +300,11 @@ watch(musicCover, () => {
           </VCardItem>
         </div>
       </div>
-      <VAlert v-if="!recognizedName" icon="mdi-alert-circle-outline"> 识别失败，无法识别到有效信息！ </VAlert>
+      <VAlert v-if="!recognizedName" icon="mdi-alert-circle-outline"> {{ t('uiText.recognitionFailed') }} </VAlert>
     </VCol>
     <VExpansionPanels v-show="!isNullOrEmptyObject(context?.meta_info.apply_words)">
       <VExpansionPanel>
-        <VExpansionPanelTitle> 识别词应用详情 </VExpansionPanelTitle>
+        <VExpansionPanelTitle> {{ t('dialog.reorganize.customWordsApplied') }} </VExpansionPanelTitle>
         <VExpansionPanelText>
           <VChip variant="elevated" class="me-1 mb-1 break-all" color="primary">
             {{ context?.meta_info.org_string }}

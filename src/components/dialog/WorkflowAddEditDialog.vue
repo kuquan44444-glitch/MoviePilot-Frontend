@@ -274,7 +274,7 @@ onMounted(() => {
                 v-model="workflowForm.timer"
                 :label="t('dialog.workflowAddEdit.schedule')"
                 :rules="[requiredValidator]"
-                placeholder="5位cron表达式"
+                :placeholder="t('uiText.cronPlaceholder')"
                 persistent-hint
                 :hint="t('dialog.workflowAddEdit.cronExprDesc')"
                 prepend-inner-icon="mdi-clock-outline"

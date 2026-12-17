@@ -13,6 +13,8 @@ interface ClassificationCategoryOptionTitleOptions {
   includeId?: boolean
   pathSeparator?: string
   includeMediaType?: boolean
+  /** 调用方传入当前语言的翻译函数；未传时保持简体中文兜底。 */
+  translate?: (key: string, named?: Record<string, string>) => string
 }
 
 /** 生成分类标题：同名单层路径省略，多级路径完整标注，跨媒体类型选项增加类型。 */
@@ -21,9 +23,22 @@ export function formatClassificationCategoryOptionTitle(
   options: ClassificationCategoryOptionTitleOptions = {},
 ): string {
   const path = category.path.join(options.pathSeparator ?? ' / ')
-  const name = classificationCategoryDisplayName(category)
-  const displayPath = path && path !== name ? `路径：${path}` : !path ? (options.emptyPathLabel ?? '') : ''
-  const parts = [options.includeMediaType ? category.media_type : '', name, displayPath]
+  const name = classificationCategoryDisplayName(category, options.translate)
+  const displayPath =
+    path && path !== name
+      ? (options.translate?.('uiText.pathLabel', { path }) ?? `路径：${path}`)
+      : !path
+        ? (options.emptyPathLabel ?? '')
+        : ''
+  const mediaTypeLabel =
+    category.media_type === '电影'
+      ? options.translate?.('mediaType.movie')
+      : category.media_type === '电视剧'
+        ? options.translate?.('mediaType.tv')
+        : category.media_type === '音乐'
+          ? options.translate?.('mediaType.music')
+          : undefined
+  const parts = [options.includeMediaType ? (mediaTypeLabel ?? category.media_type) : '', name, displayPath]
   if (options.includeId) parts.push(category.id)
   return parts.filter(Boolean).join(' · ')
 }
@@ -31,13 +46,14 @@ export function formatClassificationCategoryOptionTitle(
 /** 仅解释早期迁移生成的备用目录，保持用户命名、稳定编号和实际路径不变。 */
 export function classificationCategoryDisplayName(
   category: Pick<ClassificationCategory, 'id' | 'name' | 'path'>,
+  translate?: (key: string, named?: Record<string, string>) => string,
 ): string {
   return /^(movie|tv|music)\.uncategorized$/.test(category.id) &&
     category.name === '未分类' &&
     category.path.length === 2 &&
     category.path[0] === '未分类' &&
     category.path[1] === '通用'
-    ? '备用未分类'
+    ? (translate?.('uiText.fallbackUncategorized') ?? '备用未分类')
     : category.name
 }
 

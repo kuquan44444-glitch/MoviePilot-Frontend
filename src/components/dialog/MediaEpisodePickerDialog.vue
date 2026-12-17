@@ -63,7 +63,7 @@ const visible = computed({
             v-for="item in props.episodes"
             :key="item.episode"
             class="episode-picker__episode"
-            :aria-label="`播放 S${String(props.season || 0).padStart(2, '0')}E${String(item.episode).padStart(2, '0')}${item.name ? ` · ${item.name}` : ''}`"
+            :aria-label="`${t('uiText.playEpisode', { code: `S${String(props.season || 0).padStart(2, '0')}E${String(item.episode).padStart(2, '0')}` })}${item.name ? ` · ${item.name}` : ''}`"
             @click="emit('play', item)"
           >
             <template #prepend>

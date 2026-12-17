@@ -179,6 +179,7 @@ function categoryLabel(categoryId: string): string {
   if (!category) return t('setting.classification.impact.uncategorized')
   return formatClassificationCategoryOptionTitle(category, {
     emptyPathLabel: t('setting.classification.impact.noCategoryPath'),
+    translate: t,
   })
 }
 

@@ -141,7 +141,7 @@ function categoryItems(rule: ClassificationRule) {
   return props.categories
     .filter(category => selectedMediaTypes.size === 0 || selectedMediaTypes.has(category.media_type))
     .map(category => ({
-      title: `${formatClassificationCategoryOptionTitle(category, { includeMediaType: rule.media_types.length !== 1 })}${category.enabled ? '' : `（${t('setting.classification.rule.disabledCategory')}）`}`,
+      title: `${formatClassificationCategoryOptionTitle(category, { includeMediaType: rule.media_types.length !== 1, translate: t })}${category.enabled ? '' : `（${t('setting.classification.rule.disabledCategory')}）`}`,
       value: category.id,
       props: { disabled: !category.enabled },
     }))
@@ -385,7 +385,9 @@ function targetSummary(rule: ClassificationRule): string {
       ? t('setting.classification.rule.labelsSummary', { labels: rule.target.labels.join('、') })
       : t('setting.classification.rule.unsetLabels')
   const category = props.categories.find(item => item.id === rule.target.category_id)
-  return category ? formatClassificationCategoryOptionTitle(category) : t('setting.classification.rule.unsetCategory')
+  return category
+    ? formatClassificationCategoryOptionTitle(category, { translate: t })
+    : t('setting.classification.rule.unsetCategory')
 }
 
 const sourceItems = computed(() => {

@@ -29,6 +29,7 @@ const props = defineProps({
   targetMusicType: String,
 })
 const globalSettingsStore = useGlobalSettingsStore()
+const { t } = useI18n()
 
 // 种子信息
 const torrent = ref(props.torrent?.torrent_info)
@@ -287,7 +288,7 @@ watch(
             @click.stop="openMoreTorrentsDialog"
           >
             <VIcon icon="mdi-chevron-down" size="small" class="mr-1"></VIcon>
-            更多来源 ({{ props.more.length }})
+            {{ t('uiText.moreSources', { count: props.more.length }) }}
           </VBtn>
         </div>
 

@@ -557,7 +557,7 @@ onMounted(() => {
                 density="comfortable"
                 clearable
                 :label="t('dialog.userAddEdit.nickname')"
-                placeholder="显示昵称，优先于用户名显示"
+                :placeholder="t('profile.nicknamePlaceholder')"
                 prepend-inner-icon="mdi-card-account-details"
               />
             </VCol>
@@ -645,7 +645,7 @@ onMounted(() => {
                 v-model="userForm.settings.douban_userid"
                 density="comfortable"
                 clearable
-                label="豆瓣用户"
+                :label="t('profile.doubanUser')"
                 prepend-inner-icon="mdi-movie"
               />
             </VCol>

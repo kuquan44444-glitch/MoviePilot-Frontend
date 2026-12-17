@@ -212,7 +212,7 @@ onMounted(() => {
           :disabled="props.saving"
           @click="saveSettings"
         >
-          保存
+          {{ t('common.save') }}
         </VBtn>
       </VCardActions>
     </VCard>

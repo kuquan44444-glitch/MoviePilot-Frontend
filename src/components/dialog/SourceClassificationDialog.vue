@@ -36,6 +36,7 @@ interface OrganizationPlan {
   renamed: boolean
 }
 
+const { t } = useI18n()
 const props = defineProps<{ task: DownloadHistory }>()
 const emit = defineEmits(['close'])
 const toast = useToast()
@@ -80,19 +81,19 @@ onMounted(async () => {
   }
 })
 
-const typeItems = [
-  { title: '自动（使用下载历史）', value: undefined },
-  { title: '电影', value: '电影' },
-  { title: '电视剧', value: '电视剧' },
-  { title: '音乐', value: '音乐' },
-]
+const typeItems = computed(() => [
+  { title: t('uiText.autoFromHistory'), value: undefined },
+  { title: t('mediaType.movie'), value: '电影' },
+  { title: t('mediaType.tv'), value: '电视剧' },
+  { title: t('mediaType.music'), value: '音乐' },
+])
 
 const { mediaSourceItems: getMediaSourceItems } = useMediaSources()
 const mediaSourceItems = getMediaSourceItems('media')
 const musicSourceItems = getMediaSourceItems('music')
 
 const sourceItems = computed(() => {
-  const automatic = [{ title: '自动', value: null }]
+  const automatic = [{ title: t('dialog.reorganize.auto'), value: null }]
   if (typeName.value === '音乐') {
     return [...automatic, ...musicSourceItems.value]
   }
@@ -148,11 +149,11 @@ async function submit(execute = false) {
     )
     plan.value = result
     if (execute) {
-      toast.success(result.executed ? '已由下载器执行识别归类计划' : '任务已符合当前规则')
+      toast.success(result.executed ? t('uiText.classifyExecuted') : t('uiText.taskAlreadyCompliant'))
       emit('close')
     }
   } catch (reason) {
-    error.value = getApiBusinessErrorMessage(reason) || '识别或预览失败'
+    error.value = getApiBusinessErrorMessage(reason) || t('uiText.classifyOrPreviewFailed')
   } finally {
     busy.value = false
   }
@@ -161,16 +162,16 @@ async function submit(execute = false) {
 
 <template>
   <VDialog :model-value="true" max-width="920" scrollable @update:model-value="emit('close')">
-    <VCard title="识别与资源归类">
+    <VCard :title="t('uiText.classifyTitle')">
       <VCardText>
         <div class="text-subtitle-1 mb-4">{{ task.title || task.torrent_name }}</div>
         <VAlert type="info" variant="tonal" class="mb-5">
-          复用 MoviePilot 的媒体识别，并且只通过下载器改保存位置或种子根目录名。不会刮削媒体，也不会修改音频标签。
+          {{ t('uiText.classifyIntro') }}
         </VAlert>
 
         <VBtnToggle v-model="mode" mandatory divided color="primary" class="mb-5">
-          <VBtn value="recognize" prepend-icon="mdi-text-recognition">系统识别归类</VBtn>
-          <VBtn value="manual" prepend-icon="mdi-folder-edit-outline">手动指定目录</VBtn>
+          <VBtn value="recognize" prepend-icon="mdi-text-recognition">{{ t('uiText.systemClassify') }}</VBtn>
+          <VBtn value="manual" prepend-icon="mdi-folder-edit-outline">{{ t('uiText.manualDirectory') }}</VBtn>
         </VBtnToggle>
 
         <VRow>
@@ -178,33 +179,33 @@ async function submit(execute = false) {
             <VSelect
               v-model="typeName"
               :items="filterMusicOptions(typeItems)"
-              label="类型"
+              :label="t('uiText.typeLabel')"
               :disabled="busy"
               clearable
             />
           </VCol>
           <VCol cols="12" md="4">
-            <VSelect v-model="mediaSource" :items="sourceItems" label="数据源" :disabled="busy" />
+            <VSelect v-model="mediaSource" :items="sourceItems" :label="t('uiText.dataSource')" :disabled="busy" />
           </VCol>
           <VCol v-if="typeName === '音乐'" cols="12" md="4">
             <VSelect
               v-model="musicType"
               :items="[
-                { title: '专辑', value: 'album' },
-                { title: '单曲', value: 'recording' },
-                { title: '艺术家合集', value: 'artist' },
+                { title: t('music.entityAlbum'), value: 'album' },
+                { title: t('music.entityRecording'), value: 'recording' },
+                { title: t('dialog.reorganize.artistCollection'), value: 'artist' },
               ]"
-              label="音乐实体"
+              :label="t('dialog.reorganize.musicEntity')"
               :disabled="busy"
             />
           </VCol>
           <VCol v-if="typeName === '电视剧'" cols="12" md="4">
-            <VTextField v-model="episodeGroup" label="剧集组（可选）" :disabled="busy" />
+            <VTextField v-model="episodeGroup" :label="t('uiText.episodeGroupOptional')" :disabled="busy" />
           </VCol>
           <VCol v-if="mediaSource" cols="12">
-            <VTextField v-model="mediaId" label="数据源原生 ID" :disabled="busy">
+            <VTextField v-model="mediaId" :label="t('uiText.nativeId')" :disabled="busy">
               <template #append-inner>
-                <IconBtn aria-label="搜索媒体 ID" @click="selectorVisible = true">
+                <IconBtn :aria-label="t('uiText.searchMediaId')" @click="selectorVisible = true">
                   <VIcon icon="mdi-magnify" />
                 </IconBtn>
               </template>
@@ -215,9 +216,9 @@ async function submit(execute = false) {
               v-model="targetPathSelection"
               :return-object="false"
               :items="targetPathItems"
-              label="目标资源目录"
+              :label="t('uiText.targetDirectory')"
               placeholder="/volume1/UT/Musics/Album"
-              hint="必须位于 MoviePilot 已配置的资源目录内"
+              :hint="t('uiText.targetDirectoryHint')"
               persistent-hint
               :disabled="busy"
               clearable
@@ -228,49 +229,65 @@ async function submit(execute = false) {
         <VSwitch
           v-model="smartRename"
           color="primary"
-          label="识别后规范化种子根目录名"
-          hint="仅支持 qBittorrent 的单根目录任务，由 qBittorrent 执行 renameFolder，保持做种关系"
+          :label="t('uiText.smartRename')"
+          :hint="t('uiText.smartRenameHint')"
           persistent-hint
           class="mb-3"
         />
 
         <VAlert v-if="error" type="error" variant="tonal" class="mt-3">{{ error }}</VAlert>
         <VCard v-if="plan" variant="tonal" class="mt-5">
-          <VCardTitle class="text-subtitle-1">执行预览</VCardTitle>
+          <VCardTitle class="text-subtitle-1">{{ t('uiText.executionPreview') }}</VCardTitle>
           <VCardText style="overflow-wrap: anywhere">
             <VRow dense>
               <VCol cols="12" md="6"
-                ><b>识别：</b>{{ plan.title || '未识别' }}{{ plan.year ? ` (${plan.year})` : '' }}</VCol
+                ><b>{{ t('uiText.recognized') }}</b
+                >{{ plan.title || t('setting.cache.unrecognized') }}{{ plan.year ? ` (${plan.year})` : '' }}</VCol
               >
-              <VCol cols="12" md="6"><b>类型：</b>{{ plan.media_type || '-' }}</VCol>
-              <VCol cols="12" md="6"><b>主分类：</b>{{ plan.category || '-' }}</VCol>
-              <VCol cols="12" md="6"><b>副分类：</b>{{ plan.secondary_categories.join('、') || '-' }}</VCol>
+              <VCol cols="12" md="6"
+                ><b>{{ t('uiText.typeColon') }}</b
+                >{{ plan.media_type || '-' }}</VCol
+              >
+              <VCol cols="12" md="6"
+                ><b>{{ t('uiText.mainCategory') }}</b
+                >{{ plan.category || '-' }}</VCol
+              >
+              <VCol cols="12" md="6"
+                ><b>{{ t('uiText.subCategory') }}</b
+                >{{ plan.secondary_categories.join('、') || '-' }}</VCol
+              >
             </VRow>
             <VDivider class="my-3" />
             <div>
-              <b>当前位置：</b><code>{{ plan.current_save_path }}</code>
+              <b>{{ t('uiText.currentLocation') }}</b
+              ><code>{{ plan.current_save_path }}</code>
             </div>
             <div class="mt-2">
-              <b>目标位置：</b><code>{{ plan.target_save_path }}</code>
+              <b>{{ t('uiText.targetLocation') }}</b
+              ><code>{{ plan.target_save_path }}</code>
             </div>
             <div class="mt-3">
-              <b>当前根目录：</b><code>{{ plan.current_root_name || '无单一根目录' }}</code>
+              <b>{{ t('uiText.currentRoot') }}</b
+              ><code>{{ plan.current_root_name || t('uiText.noSingleRoot') }}</code>
             </div>
             <div class="mt-2">
-              <b>规范根目录：</b><code>{{ plan.proposed_root_name || '-' }}</code>
+              <b>{{ t('uiText.normalizedRoot') }}</b
+              ><code>{{ plan.proposed_root_name || '-' }}</code>
             </div>
-            <VAlert v-if="!plan.changed" type="success" variant="tonal" class="mt-4">任务已符合当前规则</VAlert>
+            <VAlert v-if="!plan.changed" type="success" variant="tonal" class="mt-4">{{
+              t('uiText.taskAlreadyCompliant')
+            }}</VAlert>
           </VCardText>
         </VCard>
       </VCardText>
       <VCardActions>
-        <VBtn data-native-dialog-close :disabled="busy" @click="emit('close')">关闭</VBtn>
+        <VBtn data-native-dialog-close :disabled="busy" @click="emit('close')">{{ t('common.close') }}</VBtn>
         <VSpacer />
         <VBtn :loading="busy" :disabled="busy || (mode === 'manual' && !targetPath.trim())" @click="submit(false)">
-          识别并预览
+          {{ t('uiText.identifyAndPreview') }}
         </VBtn>
         <VBtn v-if="plan?.changed" color="primary" variant="flat" :disabled="busy" @click="submit(true)">
-          确认由下载器执行
+          {{ t('uiText.confirmDownloaderExecute') }}
         </VBtn>
       </VCardActions>
     </VCard>

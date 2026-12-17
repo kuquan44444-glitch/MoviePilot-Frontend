@@ -62,6 +62,8 @@ import type {
   WebToHostMessageType,
 } from './types'
 
+import { standaloneText } from '@/utils/standaloneLocale'
+
 export interface InlineSharedDialogEntry {
   id: number
   component: Component
@@ -242,10 +244,19 @@ export function providePluginShellSDK(options: {
 
   const confirm: PluginConfirm = async opts => {
     return bridge.confirm({
-      title: opts?.title || '确认操作',
+      title:
+        opts?.title ||
+        standaloneText(
+          { 'zh-CN': '确认操作', 'zh-TW': '確認操作', 'en-US': 'Confirm action', 'vi-VN': 'Xác nhận thao tác' },
+          state.value.locale,
+        ),
       message: opts?.content || '',
-      confirmText: opts?.confirmText || '确定',
-      cancelText: opts?.cancelText || '取消',
+      confirmText:
+        opts?.confirmText ||
+        standaloneText({ 'zh-CN': '确定', 'zh-TW': '確定', 'en-US': 'OK', 'vi-VN': 'Xác định' }, state.value.locale),
+      cancelText:
+        opts?.cancelText ||
+        standaloneText({ 'zh-CN': '取消', 'zh-TW': '取消', 'en-US': 'Cancel', 'vi-VN': 'Hủy' }, state.value.locale),
       destructive: opts?.type === 'error' || opts?.type === 'warn',
     })
   }
@@ -288,7 +299,19 @@ export function providePluginShellSDK(options: {
     const mediaId = media?.media_id
     const mediaSource = typeof media?.media_source === 'string' ? media.media_source : ''
     if (!mediaSource || mediaId === undefined || mediaId === null || String(mediaId).trim() === '') {
-      return { success: false as const, code: 'INVALID_MEDIA' as const, message: '缺少有效媒体主身份' }
+      return {
+        success: false as const,
+        code: 'INVALID_MEDIA' as const,
+        message: standaloneText(
+          {
+            'zh-CN': '缺少有效媒体主身份',
+            'zh-TW': '缺少有效媒體主身份',
+            'en-US': 'Missing a valid primary media identity',
+            'vi-VN': 'Thiếu danh tính media chính hợp lệ',
+          },
+          state.value.locale,
+        ),
+      }
     }
     bridge.openRoute(
       toRouteDeepLink('media', {
@@ -303,7 +326,19 @@ export function providePluginShellSDK(options: {
 
   const subscriptionManager = async (request: { action: string; subscriptionId: number }) => {
     if (!Number.isFinite(request.subscriptionId) || request.subscriptionId <= 0) {
-      return { success: false as const, code: 'INVALID_REQUEST' as const, message: '无效订阅 ID' }
+      return {
+        success: false as const,
+        code: 'INVALID_REQUEST' as const,
+        message: standaloneText(
+          {
+            'zh-CN': '无效订阅 ID',
+            'zh-TW': '無效訂閱 ID',
+            'en-US': 'Invalid subscription ID',
+            'vi-VN': 'ID đăng ký không hợp lệ',
+          },
+          state.value.locale,
+        ),
+      }
     }
     bridge.openRoute(
       toRouteDeepLink(`subscribe/${request.subscriptionId}`, {

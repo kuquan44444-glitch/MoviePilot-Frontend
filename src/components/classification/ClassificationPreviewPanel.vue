@@ -260,6 +260,7 @@ function selectionTitle(selection: ClassificationSelection | null | undefined): 
     },
     {
       emptyPathLabel: t('setting.classification.preview.selection.unsetPath'),
+      translate: t,
     },
   )
 }

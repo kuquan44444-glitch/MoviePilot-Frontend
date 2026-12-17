@@ -2,9 +2,11 @@ import { createI18n } from 'vue-i18n'
 import zhCN from '@/locales/zh-CN'
 import zhTW from '@/locales/zh-TW'
 import enUS from '@/locales/en-US'
+import viVN from '@/locales/vi-VN'
 import cnSource from '@/locales/zh-CN?raw'
 import twSource from '@/locales/zh-TW?raw'
 import enSource from '@/locales/en-US?raw'
+import viSource from '@/locales/vi-VN?raw'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
@@ -35,6 +37,7 @@ describe('语言字典与界面消费契约', () => {
   it.each([
     ['zh-TW', twSource],
     ['en-US', enSource],
+    ['vi-VN', viSource],
   ])('%s 覆盖全部中文叶键且无错放命名空间', (_locale, source) => {
     expect(keys(source)).toEqual(keys(cnSource))
   })
@@ -43,6 +46,7 @@ describe('语言字典与界面消费契约', () => {
     ['zh-CN', zhCN],
     ['zh-TW', zhTW],
     ['en-US', enUS],
+    ['vi-VN', viVN],
   ] as const)('%s 保留帮助中的字面量并提供实际使用的占位文案', (locale, messages) => {
     const i18n = createI18n({ legacy: false, locale, fallbackLocale: false, messages: { [locale]: messages } })
     expect(i18n.global.t('setting.words.customizationDesc')).toContain('{customization}')

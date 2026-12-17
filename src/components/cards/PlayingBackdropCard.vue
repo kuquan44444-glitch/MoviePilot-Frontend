@@ -59,14 +59,21 @@ const hasProgress = computed(() => progressValue.value > 0)
 const progressLabel = computed(() => (hasProgress.value ? `${Math.round(progressValue.value)}%` : 'NEW'))
 
 // 副信息兜底，避免空副标题导致卡片底部信息层过空。
-const subtitleText = computed(() => props.media?.subtitle || props.media?.type || '继续观看')
+const subtitleText = computed(() => {
+  if (props.media?.subtitle) return props.media.subtitle
+  const type = props.media?.type
+  if (type === '电影') return t('mediaType.movie')
+  if (type === '电视剧') return t('mediaType.tv')
+  if (type === '音乐') return t('mediaType.music')
+  return type || t('dashboard.playing')
+})
 
 // 根据播放进度生成简短提示。
 const progressHint = computed(() => {
-  if (!hasProgress.value) return '未开始'
-  if (progressValue.value >= 90) return '快看完'
-  if (progressValue.value <= 10) return '刚开始'
-  return '继续上次进度'
+  if (!hasProgress.value) return t('subscribe.notStarted')
+  if (progressValue.value >= 90) return t('uiText.almostFinished')
+  if (progressValue.value <= 10) return t('uiText.justStarted')
+  return t('uiText.resumeProgress')
 })
 
 // 计算图片代理地址。

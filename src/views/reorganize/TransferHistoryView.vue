@@ -1833,8 +1833,8 @@ function getHistoryDateText(date?: string) {
   const minute = String(recordDate.getMinutes()).padStart(2, '0')
   const time = `${hour}:${minute}`
 
-  if (diffDays === 0) return `今天 ${time}`
-  if (diffDays === -1) return `昨天 ${time}`
+  if (diffDays === 0) return t('uiText.todayAt', { time })
+  if (diffDays === -1) return t('uiText.yesterdayAt', { time })
 
   return `${month}-${day} ${time}`
 }

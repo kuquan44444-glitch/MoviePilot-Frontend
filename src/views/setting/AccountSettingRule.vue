@@ -259,9 +259,11 @@ async function addCustomRule() {
   while (customRules.value.some(item => item.id === id)) {
     id = `RULE${parseInt(id.split('RULE')[1]) + 1}`
   }
-  let name = `规则${customRules.value.length + 1}`
+  let sequence = customRules.value.length + 1
+  let name = t('uiText.defaultRuleName', { count: sequence })
   while (customRules.value.some(item => item.name === name)) {
-    name = `规则${parseInt(name.split('规则')[1]) + 1}`
+    sequence += 1
+    name = t('uiText.defaultRuleName', { count: sequence })
   }
   customRules.value.push({
     id: id,
@@ -356,9 +358,11 @@ async function saveFilterRuleGroups() {
 
 // 添加规则组
 function addFilterRuleGroup() {
-  let name = `规则组${filterRuleGroups.value.length + 1}`
+  let sequence = filterRuleGroups.value.length + 1
+  let name = t('uiText.defaultRuleGroupName', { count: sequence })
   while (filterRuleGroups.value.some(item => item.name === name)) {
-    name = `规则组${parseInt(name.split('规则组')[1]) + 1}`
+    sequence += 1
+    name = t('uiText.defaultRuleGroupName', { count: sequence })
   }
   filterRuleGroups.value.push({
     name: name,
@@ -583,10 +587,10 @@ async function queryCustomRules() {
 async function saveTorrentPriority() {
   try {
     await api.post('system/setting/TorrentsPriority', selectedTorrentPriority.value, { feedback: 'silent' })
-    $toast.success('优先规则保存成功')
+    $toast.success(t('uiText.priorityRuleSaved'))
   } catch (error) {
     console.log(error)
-    $toast.error('优先规则保存失败！')
+    $toast.error(t('uiText.priorityRuleSaveFailed'))
   }
 }
 

@@ -127,10 +127,10 @@ async function saveSelectedSites(music = false) {
   const selected = music ? selectedMusicSites : selectedSites
   try {
     await api.post(`system/setting/${key}`, selected.value, { feedback: 'silent' })
-    $toast.success('搜索站点保存成功')
+    $toast.success(t('uiText.searchSiteSaved'))
   } catch (error) {
     console.log(error)
-    $toast.error('搜索站点保存失败！')
+    $toast.error(t('uiText.searchSiteSaveFailed'))
   }
 }
 
@@ -163,7 +163,7 @@ async function saveSearchSetting() {
   } catch (error) {
     console.log(error)
     const message = getApiBusinessErrorMessage(error)
-    $toast.error(message ? `媒体搜索数据源保存失败：${message}！` : '搜索基础设置保存失败！')
+    $toast.error(message ? t('uiText.mediaSearchSourceSaveFailed', { message }) : t('uiText.searchBasicSaveFailed'))
     return
   }
 
@@ -171,17 +171,17 @@ async function saveSearchSetting() {
     await api.post('system/setting/SearchFilterRuleGroups', selectedFilterGroup.value, { feedback: 'silent' })
   } catch (error) {
     console.log(error)
-    $toast.error('搜索基础设置保存失败！')
+    $toast.error(t('uiText.searchBasicSaveFailed'))
     return
   }
 
   const settingsSaved = await saveSystemSetting(SystemSettings.value.Basic)
   if (!settingsSaved) {
-    $toast.error('搜索基础设置保存失败！')
+    $toast.error(t('uiText.searchBasicSaveFailed'))
     return
   }
 
-  $toast.success('搜索基础设置保存成功')
+  $toast.success(t('uiText.searchBasicSaved'))
 }
 
 // 加载系统设置

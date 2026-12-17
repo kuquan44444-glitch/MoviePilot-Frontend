@@ -184,15 +184,15 @@ onBeforeMount(async () => {
       <VDivider />
       <LoadingBanner v-if="!isRefreshed" class="mt-5" />
       <VCardText v-else-if="loadError">
-        <VAlert type="error" title="配置加载失败">
-          <div>插件配置加载失败，请稍后重试</div>
-          <VBtn class="mt-3" color="error" variant="tonal" @click="loadPluginUIData">重试</VBtn>
+        <VAlert type="error" :title="t('uiText.pluginConfigLoadFailedTitle')">
+          <div>{{ t('uiText.pluginConfigLoadFailed') }}</div>
+          <VBtn class="mt-3" color="error" variant="tonal" @click="loadPluginUIData">{{ t('common.retry') }}</VBtn>
         </VAlert>
       </VCardText>
       <VCardText v-else>
         <div>
           <FormRender v-for="(item, index) in pluginFormItems" :key="index" :config="item" :model="pluginConfigForm" />
-          <div v-if="!pluginFormItems || pluginFormItems.length === 0">此插件没有可配置项</div>
+          <div v-if="!pluginFormItems || pluginFormItems.length === 0">{{ t('uiText.noPluginConfig') }}</div>
         </div>
       </VCardText>
       <VCardActions class="app-dialog-actions">
@@ -215,7 +215,7 @@ onBeforeMount(async () => {
           prepend-icon="mdi-content-save"
           class="px-5"
         >
-          保存
+          {{ t('common.save') }}
         </VBtn>
       </VCardActions>
     </VCard>

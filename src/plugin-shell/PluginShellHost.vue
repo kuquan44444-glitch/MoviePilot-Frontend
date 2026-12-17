@@ -13,6 +13,7 @@ import {
 import { useDisplay, useTheme } from 'vuetify'
 import { getFederationRemote, setFederationRemote, unwrapFederationDefault } from '@/utils/federationRuntime'
 import { usePluginStyleLease } from '@/composables/usePluginStyleLease'
+import { standaloneText } from '@/utils/standaloneLocale'
 import { pluginHostBridge } from './bridgeClient'
 import {
   providePluginShellSDK,
@@ -352,7 +353,15 @@ async function mountSurface(payload: PluginMountPayload, surface: PluginShellSur
     pluginHostBridge.send('plugin.error', {
       mountId: payload.mountId,
       stage: 'register',
-      message: '缺少远程插件入口地址',
+      message: standaloneText(
+        {
+          'zh-CN': '缺少远程插件入口地址',
+          'zh-TW': '缺少遠端外掛入口地址',
+          'en-US': 'Missing the remote plugin entry URL',
+          'vi-VN': 'Thiếu địa chỉđiểm vào plugin từ xa',
+        },
+        payload.locale,
+      ),
       recoverable: true,
     })
     return
@@ -393,7 +402,10 @@ async function mountSurface(payload: PluginMountPayload, surface: PluginShellSur
     pluginHostBridge.send('plugin.error', {
       mountId: payload.mountId,
       stage: 'load',
-      message: lastError instanceof Error ? lastError.message : `无法加载联邦插件组件 (${candidates.join(', ')})`,
+      message:
+        lastError instanceof Error
+          ? lastError.message
+          : `${standaloneText({ 'zh-CN': '无法加载联邦插件组件', 'zh-TW': '無法載入聯邦外掛元件', 'en-US': 'Unable to load the federated plugin component', 'vi-VN': 'Không tải được thành phần plugin liên kết' }, payload.locale)} (${candidates.join(', ')})`,
       recoverable: true,
     })
     return
@@ -494,7 +506,9 @@ async function handleConfigSave(newConfig: Record<string, unknown>): Promise<voi
   initialConfigModel.value = newConfig
   try {
     await scopedApi.put(`plugin/${encodeURIComponent(mount.pluginId)}`, newConfig, { feedback: 'silent' })
-    toast.success(`${mount.pluginName || mount.pluginId} 配置已保存`)
+    toast.success(
+      `${mount.pluginName || mount.pluginId} ${standaloneText({ 'zh-CN': '配置已保存', 'zh-TW': '設定已儲存', 'en-US': 'configuration saved', 'vi-VN': 'đã lưu cấu hình' }, mount.locale)}`,
+    )
     pluginHostBridge.haptic('success')
     pluginHostBridge.send('plugin.action', {
       mountId: mount.mountId,
@@ -502,7 +516,9 @@ async function handleConfigSave(newConfig: Record<string, unknown>): Promise<voi
     })
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    toast.error(`保存失败：${message}`)
+    toast.error(
+      `${standaloneText({ 'zh-CN': '保存失败：', 'zh-TW': '儲存失敗：', 'en-US': 'Save failed: ', 'vi-VN': 'Lưu thất bại: ' }, mount.locale)}${message}`,
+    )
     pluginHostBridge.haptic('error')
   }
 }

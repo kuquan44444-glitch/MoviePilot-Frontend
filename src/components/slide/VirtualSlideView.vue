@@ -34,6 +34,7 @@ const props = withDefaults(
 )
 
 const display = useDisplay()
+const { t } = useI18n()
 const isTouch = computed(() => display.mobile.value)
 const injectedProps = inject<RankingProps>('rankingPropsKey', { linkurl: '', title: '' })
 
@@ -320,7 +321,7 @@ watch(
         <SlideViewTitle />
       </slot>
       <RouterLink v-if="injectedProps.linkurl" :to="injectedProps.linkurl" class="view-all-button">
-        <span>更多</span>
+        <span>{{ t('nav.more') }}</span>
         <svg width="16" height="16" viewBox="0 0 24 24" class="arrow-svg">
           <path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
         </svg>

@@ -5,12 +5,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 describe('useRetryableRemoteComponent', () => {
   afterEach(() => {
+    document.documentElement.lang = ''
     vi.useRealTimers()
     vi.restoreAllMocks()
   })
 
   it('offers retry after a 20-second timeout and replaces the failed wrapper with recovered content', async () => {
     vi.useFakeTimers()
+    document.documentElement.lang = 'zh-CN'
     vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     const loader = vi

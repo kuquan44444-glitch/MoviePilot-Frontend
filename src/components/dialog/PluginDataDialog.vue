@@ -24,6 +24,7 @@ const emit = defineEmits(['close', 'save', 'switch'])
 
 // 显示器宽度
 const display = useDisplay()
+const { t } = useI18n()
 // APP
 // PWA模式检测
 const { appMode } = usePWA()
@@ -160,15 +161,15 @@ onMounted(() => {
       <VDialogCloseBtn @click="emit('close')" />
       <LoadingBanner v-if="!isRefreshed" class="mt-5" />
       <VCardText v-else-if="loadError" class="min-h-40">
-        <VAlert type="error" title="数据加载失败">
-          <div>插件数据加载失败，请稍后重试</div>
-          <VBtn class="mt-3" color="error" variant="tonal" @click="loadPluginUIData">重试</VBtn>
+        <VAlert type="error" :title="t('uiText.pluginDataLoadFailedTitle')">
+          <div>{{ t('uiText.pluginDataLoadFailed') }}</div>
+          <VBtn class="mt-3" color="error" variant="tonal" @click="loadPluginUIData">{{ t('common.retry') }}</VBtn>
         </VAlert>
       </VCardText>
       <VCardText v-else class="min-h-40">
         <div>
           <PageRender @action="handleAction" v-for="(item, index) in pluginPageItems" :key="index" :config="item" />
-          <div v-if="!pluginPageItems || pluginPageItems.length === 0">此插件没有详情页面</div>
+          <div v-if="!pluginPageItems || pluginPageItems.length === 0">{{ t('uiText.noPluginDetailPage') }}</div>
         </div>
       </VCardText>
       <VFab

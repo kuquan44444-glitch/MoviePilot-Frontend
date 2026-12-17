@@ -981,7 +981,7 @@ async function playMediaServerItem(itemId: string, title: string, season?: numbe
   } catch (error) {
     console.error(error)
     const message = getApiBusinessErrorMessage(error)
-    $toast.error(message ? `获取播放链接失败：${message}！` : '获取播放链接失败！')
+    $toast.error(message ? t('uiText.playbackLinkFailedWithMessage', { message }) : t('uiText.playbackLinkFailed'))
   }
 }
 
@@ -1312,7 +1312,7 @@ useNativePageHeader({
                   class="media-source-link-chip inline-flex cursor-pointer items-center rounded-full border border-[var(--mp-border)] bg-[var(--mp-muted)] px-2.5 py-1 text-sm text-[var(--mp-fg)] transition hover:border-[var(--mp-input)] hover:bg-[var(--mp-list-row-hover)]"
                 >
                   <VIcon icon="mdi-link" size="16" />
-                  <span class="ms-1">豆瓣</span>
+                  <span class="ms-1">{{ t('discoverTabs.douban') }}</span>
                 </div>
               </div>
               <a

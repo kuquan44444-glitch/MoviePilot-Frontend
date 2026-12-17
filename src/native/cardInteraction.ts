@@ -2,6 +2,7 @@ import { nextTick } from 'vue'
 import { nativeCardMenus, type NativeCardMenuRegistry, type NativeCardMenuTarget } from './card'
 import { closeNativeMenus, type NativeMenuChannel, type NativeMenuContext } from './menu'
 import { isNativeIdentifier, type NativeEnvelope, type NativeOperationMenu } from './protocol'
+import { standaloneText } from '@/utils/standaloneLocale'
 
 /** 会话只给当前前台文档开通菜单通道，回调和业务对象仍留在网页内存。 */
 export type NativeCardMenuChannel = NativeMenuChannel
@@ -195,14 +196,32 @@ export class NativeCardMenuAdapter implements NativeCardMenuChannel {
         button = document.createElement('button')
         button.type = 'button'
         button.setAttribute('data-native-card-menu-accessible', '')
-        button.textContent = '操作菜单'
+        button.textContent = standaloneText({
+          'zh-CN': '操作菜单',
+          'zh-TW': '操作選單',
+          'en-US': 'Action menu',
+          'vi-VN': 'Menu thao tác',
+        })
         element.append(button)
         this.ready.set(element, button)
         element.setAttribute('data-native-card-menu-ready', '')
       }
       // 已有标题可能来自动态媒体名；只在变化时更新，避免观察器自触发。
       const title = this.registry.titleFor(target.ownerId) || element.getAttribute('aria-label')
-      const label = title ? `${title}，操作菜单` : '卡片操作菜单'
+      const menuLabel = standaloneText({
+        'zh-CN': '操作菜单',
+        'zh-TW': '操作選單',
+        'en-US': 'Action menu',
+        'vi-VN': 'Menu thao tác',
+      })
+      const label = title
+        ? `${title}，${menuLabel}`
+        : standaloneText({
+            'zh-CN': '卡片操作菜单',
+            'zh-TW': '卡片操作選單',
+            'en-US': 'Card action menu',
+            'vi-VN': 'Menu thao tác thẻ',
+          })
       if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label)
     }
     for (const [element, button] of this.ready) {

@@ -53,6 +53,15 @@ const mediaTypes: ReadonlyArray<{ icon: string; label: ClassificationMediaType }
 ]
 
 const { t } = useI18n()
+
+/** 媒体类型业务值保持中文标识，界面只显示当前语言名称。 */
+function mediaTypeLabel(mediaType: ClassificationMediaType): string {
+  if (mediaType === '电视剧') return t('mediaType.tv')
+  if (mediaType === '音乐') return t('mediaType.music')
+  return t('mediaType.movie')
+}
+
+const mediaTypeItems = computed(() => mediaTypes.map(item => ({ ...item, title: mediaTypeLabel(item.label) })))
 const activeMediaType = ref<ClassificationMediaType>('电影')
 // 关闭音乐后切回影视标签，保留用户的音乐分类与预览草稿数据。
 watch(isMusicEnabled, enabled => {
@@ -122,7 +131,7 @@ function categoryReferenceReasons(categoryId: string): string[] {
   if (fallbackTypes.length) {
     reasons.push(
       t('setting.classification.category.globalFallbackReference', {
-        mediaTypes: fallbackTypes.join(t('setting.classification.category.listSeparator')),
+        mediaTypes: fallbackTypes.map(mediaTypeLabel).join(t('setting.classification.category.listSeparator')),
       }),
     )
   }
@@ -165,6 +174,7 @@ function isCategoryProtected(categoryId: string): boolean {
 function fallbackItemTitle(category: ClassificationCategory): string {
   return formatClassificationCategoryOptionTitle(category, {
     emptyPathLabel: t('setting.classification.category.pathUnset'),
+    translate: t,
   })
 }
 
@@ -376,7 +386,7 @@ function updateFallback(mediaType: ClassificationMediaType, categoryId: string |
     >
       <VBtn v-for="item in filterMusicOptions(mediaTypes)" :key="item.label" :value="item.label">
         <VIcon :icon="item.icon" start />
-        {{ item.label }}
+        {{ mediaTypeLabel(item.label) }}
       </VBtn>
     </VBtnToggle>
 
@@ -471,8 +481,8 @@ function updateFallback(mediaType: ClassificationMediaType, categoryId: string |
             :label="t('setting.classification.category.mediaType')"
             :aria-label="t('setting.classification.category.mediaType')"
             :menu-props="comboboxMenuProps(t('setting.classification.category.mediaType'))"
-            :items="filterMusicOptions(mediaTypes)"
-            item-title="label"
+            :items="filterMusicOptions(mediaTypeItems)"
+            item-title="title"
             item-value="label"
             hide-details="auto"
             :disabled="draftReferenceReasons.length > 0"
@@ -522,7 +532,7 @@ function updateFallback(mediaType: ClassificationMediaType, categoryId: string |
       >
         <div class="classification-category-summary">
           <div class="classification-category-title-line">
-            <strong>{{ classificationCategoryDisplayName(category) }}</strong>
+            <strong>{{ classificationCategoryDisplayName(category, t) }}</strong>
             <VChip v-if="fallbacks[category.media_type] === category.id" size="small" color="primary" variant="tonal">{{
               t('setting.classification.category.fallbackBadge')
             }}</VChip>
@@ -539,7 +549,7 @@ function updateFallback(mediaType: ClassificationMediaType, categoryId: string |
               }}
             </VChip>
           </div>
-          <p v-if="classificationCategoryDisplayName(category) !== category.name" class="classification-category-id">
+          <p v-if="classificationCategoryDisplayName(category, t) !== category.name" class="classification-category-id">
             {{ t('setting.classification.category.legacyHint') }}
           </p>
           <ol
@@ -626,9 +636,13 @@ function updateFallback(mediaType: ClassificationMediaType, categoryId: string |
           )"
           :key="item.label"
           :model-value="fallbacks[item.label] ?? null"
-          :label="t('setting.classification.category.fallbackFor', { mediaType: item.label })"
-          :aria-label="t('setting.classification.category.fallbackFor', { mediaType: item.label })"
-          :menu-props="comboboxMenuProps(t('setting.classification.category.fallbackFor', { mediaType: item.label }))"
+          :label="t('setting.classification.category.fallbackFor', { mediaType: mediaTypeLabel(item.label) })"
+          :aria-label="t('setting.classification.category.fallbackFor', { mediaType: mediaTypeLabel(item.label) })"
+          :menu-props="
+            comboboxMenuProps(
+              t('setting.classification.category.fallbackFor', { mediaType: mediaTypeLabel(item.label) }),
+            )
+          "
           :items="fallbackItems(item.label)"
           :item-title="fallbackItemTitle"
           :item-props="fallbackItemProps"

@@ -25,6 +25,7 @@ const props = defineProps({
   targetMusicType: String,
 })
 const display = useDisplay()
+const { t } = useI18n()
 const isDesktopLayout = computed(() => display.mdAndUp.value)
 const globalSettingsStore = useGlobalSettingsStore()
 
@@ -182,9 +183,9 @@ watch(
 
         <div
           class="text-body-2 text-medium-emphasis mb-2 break-all"
-          :title="meta?.subtitle || torrent?.description || '暂无描述'"
+          :title="meta?.subtitle || torrent?.description || t('uiText.noDescription')"
         >
-          {{ meta?.subtitle || torrent?.description || '暂无描述' }}
+          {{ meta?.subtitle || torrent?.description || t('uiText.noDescription') }}
         </div>
 
         <!-- 发布时间 -->

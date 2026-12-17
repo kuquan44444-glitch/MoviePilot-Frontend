@@ -708,7 +708,7 @@ function notificationNativePanel(): NativePanelSource {
           retainedItems: notificationList.value
             .filter(item => nativePublishedKeys.value.has(getNotificationKey(item)))
             .map(nativeNotificationEntry),
-          ...(nativeLoadError.value ? { loadError: '加载失败，轻点重试' } : {}),
+          ...(nativeLoadError.value ? { loadError: t('uiText.loadFailedTapRetry') } : {}),
         }
       : {}),
     emptyText: t('notification.empty'),

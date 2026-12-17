@@ -5,6 +5,7 @@ import { ExpirationPlugin } from 'workbox-expiration'
 import { CacheableResponsePlugin } from 'workbox-cacheable-response'
 import * as navigationPreload from 'workbox-navigation-preload'
 import { corsSafeCachePlugin, shouldCacheStaticResource, usesHttpResourceCache } from '@/utils/serviceWorkerCache'
+import { standaloneText } from '@/utils/standaloneLocale'
 
 // Service Worker 类型声明
 declare let self: ServiceWorkerGlobalScope & {
@@ -57,7 +58,9 @@ self.addEventListener('activate', event => {
 const options = {
   icon: '/logo.png',
   vibrate: [100, 50, 100],
-  actions: [{ action: 'close', title: '关闭' }],
+  actions: [
+    { action: 'close', title: standaloneText({ 'zh-CN': '关闭', 'zh-TW': '關閉', 'en-US': 'Close', 'vi-VN': 'Đóng' }) },
+  ],
 }
 
 // 存储未读消息数量的键名

@@ -16,7 +16,8 @@ const props = defineProps({
 })
 
 // 进度框文本
-const progressText = ref('正在处理...')
+const { t } = useI18n()
+const progressText = computed(() => t('uiText.processing'))
 
 let progressDialogController: ReturnType<typeof openSharedDialog> | null = null
 

@@ -1,5 +1,6 @@
 import type { NativeConfirmation } from './protocol'
 import { closeNativeMenus } from './menu'
+import { standaloneText } from '@/utils/standaloneLocale'
 
 /** 确认框只投影纯文字与当前按钮标识；Vue 组件继续拥有 Promise 和业务回调。 */
 export class NativeConfirmationAdapter {
@@ -37,8 +38,12 @@ export class NativeConfirmationAdapter {
       id,
       title: this.text(root.querySelector('[data-native-confirm-title]')?.textContent, 512) || 'MoviePilot',
       message: this.text(root.querySelector('[data-native-confirm-message]')?.textContent, 8192, true),
-      confirmText: this.text(confirm.textContent, 512) || '确认',
-      cancelText: this.text(cancel.textContent, 512) || '取消',
+      confirmText:
+        this.text(confirm.textContent, 512) ||
+        standaloneText({ 'zh-CN': '确认', 'zh-TW': '確認', 'en-US': 'Confirm', 'vi-VN': 'Xác nhận' }),
+      cancelText:
+        this.text(cancel.textContent, 512) ||
+        standaloneText({ 'zh-CN': '取消', 'zh-TW': '取消', 'en-US': 'Cancel', 'vi-VN': 'Hủy' }),
       confirmEnabled: !confirm.disabled,
       cancelEnabled: !cancel.disabled,
       destructive: root.getAttribute('data-native-confirm-kind') === 'error',

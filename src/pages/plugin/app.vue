@@ -5,6 +5,7 @@ import { createPluginInstanceApi } from '@/api'
 import { getRemoteModuleInfo, loadRemoteAppPageComponent } from '@/utils/federationLoader'
 
 const route = useRoute()
+const { t } = useI18n()
 
 const pluginId = computed(() => route.params.pluginId as string)
 const navKey = computed(() => (route.params.navKey as string) || 'main')
@@ -56,8 +57,8 @@ const scopedPluginApi = computed(() => createPluginInstanceApi(pluginId.value, p
 
 <template>
   <div class="plugin-app-page" data-glass-optical-mode="static-material">
-    <VAlert v-if="loadError" type="error" class="ma-4" title="组件加载错误">
-      无法加载插件全页组件。多入口时请暴露 AppPage 或 AppPage{Pascal}（见文档），并确认插件已启用。
+    <VAlert v-if="loadError" type="error" class="ma-4" :title="t('uiText.componentLoadError')">
+      {{ t('uiText.pluginPageLoadFailed') }}
     </VAlert>
     <VSkeletonLoader v-else-if="!RemoteView" class="ma-4" type="article, article, article" />
     <component

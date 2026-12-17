@@ -258,8 +258,8 @@ const editorFields = computed<ClassificationFieldDefinition[]>(() =>
       const legacy = isLegacyCompatibilityField(field)
       return {
         ...field,
-        label: field.id === 'media.genre_keys' ? '风格' : field.label,
-        group: legacy ? 'TMDB 旧规则' : field.group,
+        label: field.id === 'media.genre_keys' ? t('uiText.genreStyle') : field.label,
+        group: legacy ? t('uiText.tmdbLegacyRules') : field.group,
         selectable: legacy ? false : field.selectable,
         replacement_field:
           field.replacement_field ??

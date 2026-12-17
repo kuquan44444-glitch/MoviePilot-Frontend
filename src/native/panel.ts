@@ -1,5 +1,6 @@
 import type { NativePanel, NativePanelItem } from './protocol'
 import type { NativePanelEntry, NativePanelSource } from './registry'
+import { standaloneText } from '@/utils/standaloneLocale'
 
 /** 对业务标识生成短 ASCII 标识，不把通知正文或任意 URL 当成原生命令。 */
 export function nativePanelId(prefix: string, value: unknown): string {
@@ -91,7 +92,9 @@ export function projectNativePanel(source: NativePanelSource) {
       ? {
           search: {
             text: text(source.search.text, 1024) || '',
-            placeholder: text(source.search.placeholder) || '搜索',
+            placeholder:
+              text(source.search.placeholder) ||
+              standaloneText({ 'zh-CN': '搜索', 'zh-TW': '搜尋', 'en-US': 'Search', 'vi-VN': 'Tìm kiếm' }),
           },
         }
       : {}),

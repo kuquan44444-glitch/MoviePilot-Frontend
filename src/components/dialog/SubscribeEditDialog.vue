@@ -130,7 +130,7 @@ const episodeGroupOptions = computed(() => {
   return episodeGroups.value.map(item => {
     return {
       title: item.name,
-      subtitle: `${item.group_count} 季 • ${item.episode_count} 集`,
+      subtitle: t('uiText.seasonEpisodeCount', { seasons: item.group_count, episodes: item.episode_count }),
       value: item.id,
     }
   })

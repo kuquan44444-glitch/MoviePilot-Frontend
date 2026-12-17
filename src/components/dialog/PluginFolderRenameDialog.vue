@@ -72,7 +72,7 @@ function confirmRename() {
           :disabled="props.saving"
           @click="confirmRename"
         >
-          确认
+          {{ t('common.confirm') }}
         </VBtn>
       </VCardActions>
     </VCard>
