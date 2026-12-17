@@ -7,7 +7,7 @@ import { useI18n } from 'vue-i18n'
 import { hexToRgb } from '@layouts/utils'
 
 // 多语言支持
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // 显示器宽度
 const display = useDisplay()
@@ -46,7 +46,7 @@ function toThemeRgba(color: unknown, opacity: string | number) {
 function formatChartDate(value: string) {
   if (!value) return ''
 
-  return new Date(value).toLocaleDateString('zh-CN', {
+  return new Date(value).toLocaleDateString(locale.value, {
     month: 'short',
     day: 'numeric',
   })

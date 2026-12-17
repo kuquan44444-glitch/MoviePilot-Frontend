@@ -4,6 +4,9 @@ import dayGridPlugin from '@fullcalendar/daygrid'
 import interactionPlugin from '@fullcalendar/interaction'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import FullCalendar from '@fullcalendar/vue3'
+import viLocale from '@fullcalendar/core/locales/vi'
+import zhCnLocale from '@fullcalendar/core/locales/zh-cn'
+import zhTwLocale from '@fullcalendar/core/locales/zh-tw'
 import type { Ref } from 'vue'
 import type {
   CalendarSubscription,
@@ -18,7 +21,6 @@ import api from '@/api'
 import { formatDateDifference, formatEp, formatSeasonEpisode, parseDate } from '@/@core/utils/formatters'
 import { useI18n } from 'vue-i18n'
 import { useDisplay } from 'vuetify'
-import { getCurrentLocale } from '@/plugins/i18n'
 
 const COLLAPSED_DAY_CARD_LIMIT = 5
 const COLLAPSED_VISIBLE_CARD_LIMIT = COLLAPSED_DAY_CARD_LIMIT
@@ -28,7 +30,7 @@ const DAY_TIME = 24 * 60 * 60 * 1000
 const MOBILE_HISTORY_DAY_LIMIT = 30
 
 // 国际化
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // 路由
 const router = useRouter()
@@ -42,9 +44,15 @@ const loading = ref(false)
 // 已加载过
 const isLoaded = ref(false)
 
-// 获取当前语言
-const i18nLocale = getCurrentLocale()
-const currentLocale = i18nLocale.split('-')[0]
+// FullCalendar 语言代码与界面语言独立映射；未注册语言包时月份/星期会回退英文，
+// 因此必须显式注册 vi/zh-cn/zh-tw 语言包（en 为内置默认）。
+const fullCalendarLocales: Record<string, string> = {
+  'zh-CN': 'zh-cn',
+  'zh-TW': 'zh-tw',
+  'en-US': 'en',
+  'vi-VN': 'vi',
+}
+const currentLocale = computed(() => fullCalendarLocales[locale.value] ?? 'en')
 
 // 标题由 FullCalendar 的当前视图提供，翻月与语言格式保持一致。
 const calendarTitle = ref('')
@@ -109,7 +117,8 @@ interface MobileCalendarDayGroup {
 // 日历属性
 const calendarOptions: Ref<CalendarOptions> = ref({
   height: 'auto',
-  locale: currentLocale,
+  locale: currentLocale.value,
+  locales: [viLocale, zhCnLocale, zhTwLocale],
   plugins: [
     dayGridPlugin,
     timeGridPlugin,
@@ -141,6 +150,11 @@ const calendarOptions: Ref<CalendarOptions> = ref({
     renderVisibleCalendarEvents()
     if (changed && calendarMounted && display.mdAndUp.value) void getSubscribes()
   },
+})
+
+// 界面语言切换时同步 FullCalendar 语言，月份标题与星期表头即时跟随。
+watch(currentLocale, value => {
+  calendarOptions.value = { ...calendarOptions.value, locale: value }
 })
 
 // 原始日历事件与已展开日期分离，避免依赖 FullCalendar 的弹窗式 more 链接。
@@ -762,7 +776,7 @@ function getMobileDateTitle(date: Date) {
 function getMobileDateSubtitle(date: Date) {
   if (isDateToday(date)) return t('calendar.todayUpdated')
 
-  return new Intl.DateTimeFormat(i18nLocale, { weekday: 'short' }).format(date)
+  return new Intl.DateTimeFormat(locale.value, { weekday: 'short' }).format(date)
 }
 
 // 获取移动端单条事件主标题。

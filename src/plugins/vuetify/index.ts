@@ -1,5 +1,8 @@
 import { createVuetify } from 'vuetify'
 import * as components from 'vuetify/components'
+import { en, vi, zhHans, zhHant } from 'vuetify/locale'
+import { registerLocaleChangeListener } from '@/utils/localeSync'
+import { resolveStandaloneLocale } from '@/utils/standaloneLocale'
 import { VBtn } from 'vuetify/components/VBtn'
 import * as labsComponents from 'vuetify/labs/components'
 import AppDialog from './AppDialog'
@@ -26,13 +29,25 @@ const responsiveInputComponents = {
   VTextField: createResponsiveInputAdapter(components.VTextField, { name: 'TextField', kind: 'field' }),
 } satisfies Record<ResponsiveInputComponentName, ReturnType<typeof createResponsiveInputAdapter>>
 
-export default createVuetify({
+const vuetify = createVuetify({
   aliases: {
     IconBtn: VBtn,
   },
   defaults,
   icons,
   theme,
+  // Vuetify 内置文案（日期选择器月份/星期、数据表分页等）跟随界面语言；
+  // 日期适配器以当前 locale 代码作为 Intl 语言，月份与星期随之本地化。
+  locale: {
+    locale: resolveStandaloneLocale(),
+    fallback: 'en-US',
+    messages: {
+      'zh-CN': zhHans,
+      'zh-TW': zhHant,
+      'en-US': en,
+      'vi-VN': vi,
+    },
+  },
   components: {
     ...components,
     ...labsComponents,
@@ -41,3 +56,10 @@ export default createVuetify({
     ...responsiveInputComponents,
   },
 })
+
+// 界面语言切换时同步 Vuetify locale，日期选择器与数据表文案即时跟随。
+registerLocaleChangeListener(locale => {
+  vuetify.locale.current.value = locale
+})
+
+export default vuetify

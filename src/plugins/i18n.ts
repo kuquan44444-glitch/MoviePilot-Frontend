@@ -1,6 +1,7 @@
 import { createI18n } from 'vue-i18n'
 import { nextTick } from 'vue'
 import { SUPPORTED_LOCALES, SupportedLocale } from '@/types/i18n'
+import { notifyLocaleChange } from '@/utils/localeSync'
 
 // 导入语言文件
 import zhCN from '@/locales/zh-CN'
@@ -67,6 +68,9 @@ export async function setI18nLanguage(locale: SupportedLocale) {
 
   // 更新 HTML 标签 lang 属性
   document.querySelector('html')?.setAttribute('lang', locale)
+
+  // 同步 Vuetify 等独立显示库的 locale（日期选择器月份/星期等）。
+  notifyLocaleChange(locale)
 }
 
 /**

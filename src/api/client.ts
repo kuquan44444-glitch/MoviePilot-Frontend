@@ -16,6 +16,9 @@ export type ApiFallbackMessageKey = 'invalid-envelope' | 'network-error' | 'requ
 /** 将请求层 fallback 类别解析为当前语言文案，避免基础客户端依赖 Vue i18n。 */
 export type ApiFallbackMessageResolver = (key: ApiFallbackMessageKey) => string
 
+/** 将后端返回消息映射为当前界面语言文案的显示层翻译器。 */
+export type ApiMessageTranslator = (message: string) => string
+
 declare module 'axios' {
   interface AxiosRequestConfig {
     feedback?: ApiFeedbackMode
@@ -91,8 +94,12 @@ export interface CreateApiClientsOptions extends CreateAxiosDefaults {
   hooks?: ApiClientHooks
   notifier?: ApiFeedbackNotifier
   resolveFallbackMessage?: ApiFallbackMessageResolver
+  translateMessage?: ApiMessageTranslator
   setupInstance?(instance: AxiosInstance): void
 }
+
+// 最近创建客户端注入的消息翻译器，供 getApiErrorMessage 等无实例上下文的读取路径复用。
+let activeMessageTranslator: ApiMessageTranslator = message => message
 
 const defaultFallbackMessages: Record<ApiFallbackMessageKey, string> = {
   'invalid-envelope': 'Invalid API response envelope',
@@ -151,7 +158,7 @@ export function getApiErrorMessage(error: unknown): string | undefined {
   const record = payload as Record<string, unknown>
   for (const key of ['message', 'detail']) {
     const message = record[key]
-    if (typeof message === 'string' && message.trim()) return message
+    if (typeof message === 'string' && message.trim()) return activeMessageTranslator(message)
   }
   return undefined
 }
@@ -199,7 +206,8 @@ export function createApiClients(options: CreateApiClientsOptions = {}): {
   api: DataApiClient
   pluginApi: PluginApiClient
 } {
-  const { hooks, notifier, resolveFallbackMessage, setupInstance, ...axiosConfig } = options
+  const { hooks, notifier, resolveFallbackMessage, translateMessage, setupInstance, ...axiosConfig } = options
+  activeMessageTranslator = translateMessage ?? (message => message)
   const api = axios.create(axiosConfig)
   const pluginApi = axios.create(axiosConfig)
 
@@ -210,8 +218,24 @@ export function createApiClients(options: CreateApiClientsOptions = {}): {
   // 优化器等底层拦截器必须先安装，确保它们在业务数据解包前仍能看到完整 AxiosResponse。
   setupInstance?.(api)
   setupInstance?.(pluginApi)
-  installResponseInterceptors(api, 'data', hooks, notifier, resolveFallbackMessage, technicalErrorDedup)
-  installResponseInterceptors(pluginApi, 'envelope', hooks, notifier, resolveFallbackMessage, technicalErrorDedup)
+  installResponseInterceptors(
+    api,
+    'data',
+    hooks,
+    notifier,
+    resolveFallbackMessage,
+    technicalErrorDedup,
+    translateMessage,
+  )
+  installResponseInterceptors(
+    pluginApi,
+    'envelope',
+    hooks,
+    notifier,
+    resolveFallbackMessage,
+    technicalErrorDedup,
+    translateMessage,
+  )
 
   return {
     api: api as DataApiClient,
@@ -227,7 +251,9 @@ function installResponseInterceptors(
   notifier?: ApiFeedbackNotifier,
   resolveFallbackMessage?: ApiFallbackMessageResolver,
   technicalErrorDedup?: Map<string, number>,
+  translateMessage?: ApiMessageTranslator,
 ) {
+  const translate = translateMessage ?? ((message: string) => message)
   instance.interceptors.response.use(
     response => {
       if (isBinarySuccess(response)) {
@@ -261,10 +287,10 @@ function installResponseInterceptors(
       technicalErrorDedup?.clear()
 
       if (!payload.success) {
-        notifyFailure(response.config.feedback, notifier, payload.message)
+        notifyFailure(response.config.feedback, notifier, translate(payload.message))
         if (responseMode === 'envelope') return payload
         return Promise.reject(
-          new ApiRequestError(payload.message || resolveFallback('request-failed', resolveFallbackMessage), {
+          new ApiRequestError(translate(payload.message) || resolveFallback('request-failed', resolveFallbackMessage), {
             businessFailure: true,
             code: AxiosError.ERR_BAD_RESPONSE,
             config: response.config,
@@ -275,7 +301,7 @@ function installResponseInterceptors(
         )
       }
 
-      notifySuccess(response.config.feedback, notifier, payload.message)
+      notifySuccess(response.config.feedback, notifier, translate(payload.message))
       return responseMode === 'envelope' ? payload : payload.data
     },
     async (reason: unknown) => {
@@ -291,7 +317,7 @@ function installResponseInterceptors(
       }
 
       const payload = response?.data
-      const error = new ApiRequestError(resolveErrorMessage(payload, original, resolveFallbackMessage), {
+      const error = new ApiRequestError(translate(resolveErrorMessage(payload, original, resolveFallbackMessage)), {
         cause: reason,
         code: original?.code,
         config: original?.config,

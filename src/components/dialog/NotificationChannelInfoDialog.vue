@@ -13,7 +13,7 @@ import { WEB_PUSH_PERMISSION_REQUEST_KEY, type WebPushPermissionRequester } from
 // 显示器宽度
 const display = useDisplay()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const requestWebPushPermission = inject<WebPushPermissionRequester | null>(WEB_PUSH_PERMISSION_REQUEST_KEY, null)
 const webPushPermission = ref<NotificationPermission | null>(
@@ -566,7 +566,7 @@ function formatWechatClawBotTime(timestamp?: number | null) {
   if (!timestamp) {
     return ''
   }
-  return new Date(timestamp * 1000).toLocaleString()
+  return new Date(timestamp * 1000).toLocaleString(locale.value)
 }
 
 const wechatClawBotStatusText = computed(() => {

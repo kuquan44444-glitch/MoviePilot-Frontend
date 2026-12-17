@@ -20,6 +20,7 @@ import {
   type PluginApiClient,
 } from './client'
 import { createScopedPluginApi } from './pluginInstance'
+import { translateServerMessage } from '@/utils/serverMessage'
 
 /** 带连接探测和反馈策略的 MoviePilot 请求配置。 */
 export interface ConnectionAwareRequestConfig extends AxiosRequestConfig {
@@ -69,6 +70,9 @@ const { api, pluginApi } = createApiClients({
     success: message => toast.success(message),
   },
   resolveFallbackMessage: key => i18n.global.t(fallbackMessageKeys[key]),
+  // 后端文案未按语言返回时，显示层映射常见服务器消息到当前界面语言。
+  translateMessage: message =>
+    translateServerMessage(message, (key, params) => i18n.global.t(key, params ?? {}), getCurrentLocale()),
 })
 const pluginInstanceApis = new Map<string, PluginApiClient>()
 

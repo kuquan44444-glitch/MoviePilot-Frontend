@@ -336,7 +336,7 @@ interface AgentServerSession {
   messages?: AgentChatMessage[]
 }
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const $toast = useToast()
 const display = useDisplay()
 const authStore = useAuthStore()
@@ -4099,7 +4099,7 @@ function isCurrentHistorySession(targetSessionId: string) {
 function formatHistoryTime(timestamp: number) {
   if (!timestamp) return ''
 
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(locale.value, {
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
